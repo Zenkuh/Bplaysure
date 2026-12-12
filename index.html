@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0f13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>BPlaysure</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .wrap{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+  .brand{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800;margin:4px 2px 0}
+  .brand .pill{margin-left:auto;font-weight:400}
+  h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:8px 2px -4px}
+  .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .eq label{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:12px;min-height:76px;position:relative;cursor:pointer}
+  .eq label:has(input:checked){border-color:var(--acc);background:#211a2b}
+  .eq input{position:absolute;top:10px;right:10px}
+  .eq .ic{font-size:22px}
+  .eq b{font-size:15px}
+  .eq small{color:var(--mute);font-size:11.5px}
+  .card{display:block;text-decoration:none;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;border-left:5px solid var(--c)}
+  .card:active{transform:scale(.99)}
+  .card h3{margin:0 0 4px;font-size:18px}
+  .card p{margin:0;color:var(--mute);font-size:13px}
+  .card.off{opacity:.45;pointer-events:none}
+  .uses{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+  .uses span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#2a2a33;color:var(--fg)}
+  .uses span.no{background:transparent;border:1px dashed var(--line);color:var(--mute);text-decoration:line-through}
+  .warn{font-size:12.5px;color:var(--warn)}
+  .info{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;font-size:13px;color:var(--mute)}
+  .info b{color:var(--fg)}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:5px}
+  .seg button{background:transparent;border:none;border-radius:10px;padding:10px 4px;font-size:14px;color:var(--mute)}
+  .seg button.sel{background:var(--acc);color:#fff;font-weight:700}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .code{font:600 15px ui-monospace,monospace;letter-spacing:.04em;background:#0b0b0e;border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all;user-select:all;margin:8px 0}
+  textarea{width:100%;background:#0b0b0e;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px;font:15px ui-monospace,monospace;resize:none}
+  .bigbtn{width:100%;height:58px;font-size:17px;font-weight:700;border-radius:16px;margin-top:10px}
+  select{max-width:58vw}
+  .card .mIc{float:right;font-size:28px;line-height:1;margin:-2px 0 0 10px;opacity:.9}
+  #hero{display:none}
+  #m-making{display:none!important}
+  details.more{margin:8px 0 0}
+  details.more>summary{cursor:pointer;list-style:none;padding:10px 2px;font-weight:650;font-size:14px;color:var(--fg)}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::after{content:" ▾";color:var(--mute)}
+  details.more[open]>summary::after{content:" ▴"}
+  #meHelp{position:absolute;left:14px;width:36px;height:36px;padding:0;border-radius:50%;font-size:16px;display:none}
+  body[data-tab="me"] #meHelp{display:inline-flex;align-items:center;justify-content:center}
+  @media (min-width:1000px){ #meHelp{display:inline-flex;align-items:center;justify-content:center;position:static;margin-right:10px} }
+  #sideCol{display:flex;flex-direction:column;gap:14px}
+  #tabBar{display:none}
+  /* onglets Applis · Partenaire · Moi (téléphone ET ordinateur) */
+  body[data-tab="apps"] #mCard,body[data-tab="me"] #mCard{display:none!important}
+  body[data-tab="apps"] #eqCard,body[data-tab="partner"] #eqCard{display:none!important}
+  body[data-tab="apps"] #profCard,body[data-tab="apps"] #pairCard,body[data-tab="apps"] #openRemote,body[data-tab="apps"] #aboutCard,body[data-tab="apps"] #envInfo{display:none!important}
+  body[data-tab="partner"] #wearerUI,body[data-tab="partner"] #profCard,body[data-tab="partner"] #aboutCard,body[data-tab="partner"] #envInfo{display:none!important}
+  body[data-tab="me"] #wearerUI,body[data-tab="me"] #pairCard,body[data-tab="me"] #openRemote{display:none!important}
+  body[data-tab="partner"].ctl #ctlHint{display:block}
+  .learnCard{border:1px solid #c77dff44;background:#c77dff10;border-radius:12px;padding:8px 12px}
+  .learnList{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55}
+  body:not([data-tab="me"]) #statsCard,body:not([data-tab="me"]) #safeCard,body:not([data-tab="me"]) #dataCard{display:none!important}
+  /* v2.38 : Moi */
+  #profCard>summary.meHead{display:flex;align-items:center;gap:12px}
+  #profCard>summary.meHead::after{display:none}
+  .meWho{flex:1;min-width:0;display:flex;flex-direction:column}
+  .meWho b{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meWho small{color:var(--mute);font-size:12.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;text-align:left}
+  .meEdit{font-size:12.5px;color:var(--mute);background:#ffffff0d;border-radius:999px;padding:5px 10px;white-space:nowrap;font-weight:600}
+  #profCard[open] .meEdit{background:var(--acc);color:#fff}
+  #profCard .pAv{flex:none}
+  #capPanel{background:none;border:none;padding:0}
+  #capPanel .capBig button:disabled{opacity:.3}
+  /* v2.38 : accueil Applis */
+  .homeEq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 12px}
+  .homeEq span,.homeEq button{font-size:12.5px;padding:5px 10px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff0d;color:var(--fg);height:auto;font-weight:600}
+  .homeEq .on{background:#52d27318;border-color:#52d27355;color:#7be39a}
+  .homeEq button{color:var(--mute);background:none}
+  .homeHero{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:14px;margin-bottom:14px;border-radius:20px;text-decoration:none;color:var(--fg);background:linear-gradient(135deg,color-mix(in srgb,var(--c,#ff3d9a) 26%,#16161c),#16161c 70%);border:1px solid color-mix(in srgb,var(--c,#ff3d9a) 45%,transparent)}
+  .homeHero.hidden{display:none}
+  .homeHero .hIc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:color-mix(in srgb,var(--c,#ff3d9a) 30%,#16161c)}
+  .homeHero small{display:block;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+  .homeHero b{display:block;font-size:17px;margin:1px 0}
+  .homeHero span.hSub{color:var(--mute);font-size:13px}
+  .homeHero .hGo{background:var(--acc);color:#fff;border-radius:14px;padding:10px 16px;font-weight:800;font-size:14.5px}
+  .homeFlt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 4px;padding:0 14px}
+  .homeFlt::-webkit-scrollbar{display:none}
+  .homeFlt button{flex:none;height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:700;background:#ffffff0a;border:1px solid #ffffff0f;color:var(--mute)}
+  .homeFlt button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+  #modeGrid .card.fltHide{display:none!important}
+  #modesH{margin:10px 0 0}
+  /* ---------- téléphone : onglets, liste d'applis groupée, équipement en pastilles ---------- */
+  @media (max-width:999px){
+    .wrap{padding-bottom:calc(104px + env(safe-area-inset-bottom));gap:12px}
+    .brand{position:sticky;top:0;z-index:20;margin:0 -14px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#0c0c10d6;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid #ffffff0d;font-size:21px;justify-content:center}
+    .brand .pill{position:absolute;right:14px}
+    .brand #tabTitle{font-weight:800}
+    .brand .bName{display:none}
+    body.hasMissions #tabBar button[data-t="partner"] b{position:relative}
+    body.hasMissions #tabBar button[data-t="partner"] b::after{content:"";position:absolute;top:-2px;right:-6px;width:10px;height:10px;border-radius:50%;background:#ff3d9a;box-shadow:0 0 0 2px #0c0c10}
+    details.pairCard>summary,.panel,.seg{border-radius:18px;background:#16161c;border-color:#ffffff0a}
+    /* barre d'onglets */
+    #tabBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;justify-content:space-around;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#111116ee;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #ffffff0d}
+    #tabBar button{flex:1;background:none;border:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:4px 0}
+    #tabBar button b{font-size:21px;line-height:1;filter:grayscale(1) opacity(.7)}
+    #tabBar button.sel{color:var(--fg)}
+    #tabBar button.sel b{filter:none}
+    #tabBar button.mid b{width:58px;height:58px;margin-top:-26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff3d9a,#c77dff);box-shadow:0 8px 22px #ff3d9a55;border:4px solid #0c0c10;filter:none;font-size:25px}
+    #tabBar button.mid.sel{color:var(--acc)}
+    /* équipement : pastilles défilantes */
+    .eq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:0}
+    .eq::-webkit-scrollbar{display:none}
+    .eq label{flex:none;flex-direction:row;align-items:center;gap:7px;min-height:0;padding:10px 12px;border-radius:14px;border-width:1px;background:#16161c}
+    .eq label small{display:none}
+    .eq label b{font-size:13.5px;font-weight:600}
+    .eq .ic{font-size:17px}
+    .eq input{position:absolute;opacity:0;pointer-events:none}
+    .eq label:has(input:checked){border-color:var(--acc);background:#2a1022}
+    .eq label:has(input:checked) b::after{content:" ✓";color:var(--acc)}
+    /* applis : une liste groupée comme un menu de réglages */
+    #modeGrid{background:#16161c;border:1px solid #ffffff0a;border-radius:20px;gap:0!important;overflow:hidden}
+    #modeGrid .card{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-template-areas:"ic t ch" "ic d ch";column-gap:12px;align-items:center;background:none;border:none;border-radius:0;border-bottom:1px solid #ffffff09;padding:12px 14px}
+    #modeGrid .card:last-child{border-bottom:none}
+    #modeGrid .card::after{content:"›";grid-area:ch;color:#6d6d7a;font-size:26px;font-weight:300}
+    #modeGrid .card .mIc{grid-area:ic;float:none;margin:0;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;background:color-mix(in srgb,var(--c) 22%,#16161c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 45%,transparent)}
+    #modeGrid .card h3{grid-area:t;font-size:16px;margin:0;display:flex;align-items:center;gap:6px}
+    #modeGrid .card h3 .lvlTag{float:none!important;margin-left:auto;font-size:10.5px;padding:1px 7px}
+    #modeGrid .card p{grid-area:d;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #modeGrid .card .uses{display:none}
+    #modeGrid .card:active{background:#ffffff08;transform:none}
+    h2{margin:10px 4px 2px}
+  }
+  /* ---------- grand écran : appli web à menu latéral (façon XToys / Lovense / Discord) ----------
+     Règles : une seule zone qui défile (la page), pas de colonne étroite qui défile à part,
+     chaque onglet occupe toute la largeur, les grilles s'adaptent seules (auto-fill), rien de figé en px. */
+  @media (min-width:1000px){
+    :root{--rail:228px}
+    body{min-height:100vh;background:radial-gradient(1100px 520px at 75% -15%,#2a1640 0,transparent 60%) fixed no-repeat,var(--bg)}
+    /* menu latéral fixe */
+    #tabBar{display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:30;padding:18px 12px;background:#101015;border-right:1px solid #ffffff0d}
+    #tabBar::before{content:"BPlaysure";display:flex;align-items:center;height:40px;margin:0 6px 18px;padding-left:42px;font-size:21px;font-weight:800;color:var(--fg);background:url(icon-192.png) left center/34px 34px no-repeat;order:-2}
+    #tabBar button{display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border:none;border-radius:12px;background:none;color:var(--mute);font-size:15px;font-weight:650;text-align:left}
+    #tabBar button b{font-size:19px;width:24px;text-align:center;filter:grayscale(1) opacity(.75)}
+    #tabBar button:hover{background:#ffffff08;color:var(--fg)}
+    #tabBar button.sel{background:#ff3d9a1f;color:var(--fg);box-shadow:inset 3px 0 0 var(--acc)}
+    #tabBar button.sel b{filter:none}
+    #tabBar button[data-t="apps"]{order:-1}
+    body.hasMissions #tabBar button[data-t="partner"]::after{content:"";width:9px;height:9px;margin-left:auto;border-radius:50%;background:#ff3d9a}
+    /* zone de contenu : fluide, une seule barre de défilement */
+    .wrap{max-width:none;margin:0 0 0 var(--rail);padding:0 clamp(20px,3vw,48px) 48px;gap:18px}
+    .wrap>*{width:100%;max-width:1680px;margin-left:auto;margin-right:auto}
+    .brand{position:sticky;top:0;z-index:20;padding:16px 0 14px;margin-top:0;margin-bottom:-4px;background:#0f0f13e8;backdrop-filter:blur(12px);box-shadow:0 0 0 100vmax #0f0f13e8;clip-path:inset(0 -100vmax);font-size:26px}
+    .brand .bName{display:none}
+    .brand #tabTitle{font-weight:800}
+    #meHelp{display:none!important}
+    body[data-tab="me"] #meHelp{display:inline-flex!important;position:static;order:2;margin:0 0 0 10px}
+    .brand{display:flex;align-items:center}
+    .brand #tabTitle{order:1}
+    .brand .pill{order:3}
+    /* bandeau d'accueil compact (onglet Applis seulement) */
+    #hero{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 20px;border-radius:18px;background:linear-gradient(120deg,#26163a,#14202c);border:1px solid #ffffff12}
+    body:not([data-tab="apps"]) #hero{display:none}
+    #hero h1{margin:0;font-size:17px;font-weight:700}
+    #hero p{display:none}
+    #hero .heroStats{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+    #hero .heroStats span{background:#ffffff10;border:1px solid #ffffff14;border-radius:999px;padding:4px 11px;font-size:13px;color:#ddd}
+    /* Moi / Partenaire : cartes en colonnes qui s'adaptent à la largeur */
+    #sideCol{display:block;columns:440px;column-gap:18px}
+    #sideCol>*{break-inside:avoid;margin:0 0 18px!important;width:100%}
+    #sideCol>#envInfo,#sideCol>#openRemote{column-span:all}
+    body[data-tab="apps"] #sideCol{display:none}
+    #sideCol>details.pairCard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:0 0 4px}
+    #sideCol>details.pairCard>summary{border:none;background:none;font-size:16px;padding:16px 18px}
+    #sideCol>details.pairCard>.panel{background:none;border:none;margin:0 4px 6px;padding:0 14px 10px}
+    #sideCol>details.pairCard>.panel .panel{background:#ffffff06}
+    #sideCol>details.pairCard>.seg{margin:0 18px 12px}
+    #sideCol>details.pairCard[open]>summary{margin-bottom:0}
+    /* équipement : tuiles qui se répartissent seules */
+    .eq{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+    /* applis : grille de tuiles compactes */
+    #modeGrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px!important}
+    .card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ic t" "d d" "u u";align-content:start;column-gap:12px;padding:16px 18px;border-left-width:0;border-top:3px solid var(--c);transition:transform .15s,box-shadow .15s,border-color .15s}
+    .card .mIc{grid-area:ic;float:none;margin:0;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:23px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+    .card h3{grid-area:t;align-self:center;margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+    .card h3 .lvlTag{float:none!important;margin-left:auto}
+    .card p{grid-area:d;margin-top:10px;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .card .uses{grid-area:u;margin-top:10px}
+    .card .uses span{font-size:11px;padding:2px 8px}
+    h2{font-size:12.5px;margin:6px 0 -6px}
+    .info{max-width:1680px}
+    select{max-width:260px}
+    #lockScr{background:radial-gradient(800px 400px at 50% 30%,#2a1640,transparent 70%),var(--bg)}
+  }
+  details.pairCard{display:flex;flex-direction:column;gap:10px}
+  details.pairCard>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);font-weight:700}
+  details.pairCard>summary::-webkit-details-marker{display:none}
+  details.pairCard>summary small{font-weight:400;color:var(--mute);margin-left:auto;text-align:right}
+  details.pairCard>summary::after{content:"›";color:var(--mute);font-size:22px;transition:transform .15s}
+  details.pairCard[open]>summary::after{transform:rotate(90deg)}
+  details.pairCard[open]>summary{margin-bottom:10px}
+  details.pairCard>summary>span{white-space:nowrap}
+  details.pairCard>.seg,details.pairCard>.panel{margin-bottom:10px}
+  /* profils */
+  .pickRow{display:flex;gap:6px;align-items:center;margin:6px 0}
+  .pickRow select{flex:1;min-width:0}
+  .pickRow button{flex:none;min-width:44px;padding:0 10px}
+  #lockScr{position:fixed;inset:0;z-index:9500;background:var(--bg,#0d0d12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+  #lockScr input{font:800 28px ui-monospace,monospace;text-align:center;letter-spacing:8px;width:220px;background:var(--panel,#16161e);color:var(--fg,#eee);border:1px solid var(--line,#333);border-radius:12px;padding:8px}
+  #lockScr .others{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+  /* missions */
+  .mItem{border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;margin:8px 0;background:#ffffff06}
+  .mItem.done,.mItem.refused{opacity:.6}
+  .mItem.accepted{border-color:#2fbf7155}.mItem.seen{border-color:#ff3d9a55}
+  .mTop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+  .mTop button{width:34px;height:34px;padding:0}
+  .mSt{font-size:12.5px;color:#cfc8e8}
+  .mText{font-size:15.5px;font-weight:650;margin:6px 0;white-space:pre-wrap}
+  .mDue{font-size:13px;color:#ffd166}.mDue.late{color:#ff4d6d;font-weight:700}
+  .mRP{font-size:13px;color:#bbb;margin-top:3px}
+  .mBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mBtns:empty{display:none}
+  .mBtns button{flex:1;min-width:110px;height:38px}
+  #capAll{width:100%;max-width:none}
+  .obModal input:not([type]),.obModal input[type=text]{height:40px;box-sizing:border-box;border-radius:10px;background:#0f0f13;border:1px solid #2c2c36;color:var(--fg);padding:0 12px;font-size:15px;min-width:0}
+  .obModal{max-width:440px}.obModal h3{margin:4px 0 6px;font-size:21px}.obStep{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.08em}
+  .obEq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.obEq label{display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#0f0f13;border:1px solid #ffffff14;font-size:14px}
+  .obEq label:has(input:checked){border-color:#ff3d9a;background:#ff3d9a18}
+  .safeList{margin:6px 0 8px;padding-left:20px;line-height:1.6;font-size:14px}
+  .stTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+  .stTiles div{background:#0f0f13;border-radius:12px;padding:10px 6px;text-align:center}.stTiles small{display:block;color:var(--mute);font-size:11.5px}.stTiles b{font-size:19px}
+  .stWeek{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:96px;margin:6px 0 2px}
+  .stWeek div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mute);gap:3px}
+  .stWeek i{display:block;width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(#ff3d9a,#c77dff);min-height:3px}
+  .stApp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px solid #ffffff0d;font-size:14px}
+  .stApp .bar{grid-column:1/-1;height:6px;border-radius:4px;background:#0b0b0f;overflow:hidden}.stApp .bar i{display:block;height:100%;background:#ff3d9a}
+  .stH{margin:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .mNotif{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px;line-height:1.4}.mNotif.ok{background:#52d2731a;border:1px solid #52d27340}.mNotif.off{background:#ff4d6d1f;border:1px solid #ff4d6d55}
+  /* onglet Partenaire */
+  .pGrid{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+  .pHead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px}
+  .pAv{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;background:linear-gradient(135deg,#ff3d9a66,#c77dff66);color:#fff}
+  .pWho{display:flex;flex-direction:column;min-width:0;gap:1px}
+  .pWho select{max-width:100%;width:auto;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 2px center;border:none;padding:0 20px 0 0;height:30px;font-size:19px;font-weight:800;color:var(--fg);-webkit-appearance:none;appearance:none;text-overflow:ellipsis}
+  .pWho small{color:var(--mute);font-size:12.5px}.pWho small.on{color:var(--ok,#52d273)}
+  .pBadge{font-size:11.5px;padding:4px 9px;border-radius:999px;background:#ffd16622;color:#ffd166;white-space:nowrap}
+  .pEq{grid-column:1/-1;margin-top:6px}.pEq:empty{display:none}
+  .pT{font-weight:750;font-size:15px;margin-bottom:8px}
+  .capBig{display:flex;align-items:center;justify-content:center;gap:22px;margin:2px 0 10px}
+  .capBig b{font-size:40px;font-weight:800;min-width:120px;text-align:center;font-variant-numeric:tabular-nums}
+  .capBig button{width:58px;height:58px;border-radius:50%;font-size:30px;font-weight:500;padding:0;line-height:1}
+  #capCard.locked .capBig button{opacity:.3}
+  #capCard.locked .capBig b{color:var(--mute)}
+  .capBar{height:8px;border-radius:5px;background:#0b0b0f;overflow:hidden;margin-bottom:8px}
+  .capBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff4d6d);transition:width .2s}
+  #capNote{display:block;font-size:13px;line-height:1.45}
+  .stepper{display:flex;align-items:center;gap:8px;flex:none}
+  .stepper button{width:38px;height:38px;border-radius:50%;padding:0;font-size:20px;line-height:1}
+  .stepper button:disabled{opacity:.3}
+  .stepper b{min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+  .pRow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #ffffff0d;min-height:0}
+  .pSeg{margin-bottom:6px}.pSeg button{font-size:13.5px}
+  .pHint{display:block;margin:0 2px 8px;font-size:12.5px}
+  .pMsNote{margin:0;font-size:14px;line-height:1.5}
+  .pEmpty{text-align:center;padding:22px 16px}
+  .pIco{font-size:40px;line-height:1}
+  .pEmpty>b{display:block;font-size:18px;margin:8px 0 4px}
+  .pChoice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .pChoice button{height:auto;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:14px}
+  .pChoice small{color:var(--mute);font-size:12px;font-weight:400}
+  .pManage{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}.pManage span{flex-basis:100%;font-size:12.5px}
+  .pManage button{height:36px;font-size:13px}
+  .pEmptyIn{text-align:center;padding:6px 0}.pEmptyIn button{margin-top:6px}
+  .stTiles b.sm{font-size:14px;line-height:1.9}
+  #pairFoot{display:flex;flex-direction:column;gap:10px}
+  #pairFoot details.more{margin:0}
+  body:not([data-tab="partner"]) #pairFoot{display:none!important}
+  .spHead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:16px}
+  .spEq,.spLv{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .spEq span,.spLv span{font-size:12.5px;padding:4px 9px;border-radius:12px;background:#ffffff0d}
+  .mCompose textarea{width:100%;font:inherit;font-size:15px;background:#0b0b10;color:#fff;border:1px solid #ffffff22;border-radius:12px;padding:10px;margin:6px 0}
+  .mCompose input[type=datetime-local]{width:100%;margin:4px 0 8px}
+</style>
+</head>
+<body>
+<nav id="tabBar">
+  <button data-t="partner"><b>💞</b>Partenaire</button>
+  <button data-t="apps" class="mid"><b>🎮</b>Applis</button>
+  <button data-t="me"><b>👤</b>Moi</button>
+</nav>
+<div class="wrap">
+  <div class="brand"><button id="meHelp" title="Aide">❓</button><span class="bName">BPlaysure</span><span id="tabTitle" class="hidden"></span> <span id="partnerState" class="pill hidden"></span></div>
+
+  <section id="hero">
+    <h1>Tes jeux connectés, sur grand écran</h1>
+    <p>Jouets et e-stim via Intiface Central, webcam pour les poses, la profondeur, le regard et l'ahegao, partenaire à distance. Même carrière et mêmes réglages que sur le téléphone : exporte ton profil d'un côté, importe-le de l'autre.</p>
+    <div class="heroStats" id="heroStats"></div>
+  </section>
+
+  <div class="panel hidden" id="updBox" style="border-color:#52d273;margin-bottom:12px">
+    <b id="updTitle"></b><br><small class="muted" id="updSub"></small>
+    <pre id="updNotes" class="muted" style="white-space:pre-wrap;font:inherit;font-size:13px;max-height:180px;overflow:auto;margin:8px 0"></pre>
+    <div class="meter hidden" id="updProg" style="margin:8px 0"><div id="updBar" class="vibC"></div></div>
+    <p class="muted" id="updMsg" style="margin:4px 0"></p>
+    <div class="row"><button id="updGo" class="primary">⬇️ Mettre à jour</button><button id="updLater">Plus tard</button><button id="updSkip">Ignorer</button></div>
+  </div>
+
+  <div id="lockScr" class="hidden">
+    <div style="font-size:52px">🔒</div>
+    <h2 id="lockName" style="margin:0"></h2>
+    <input id="lockPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN" autocomplete="off">
+    <button id="lockGo" class="primary" style="min-width:220px">Déverrouiller</button>
+    <p class="muted" id="lockMsg"></p>
+    <div class="others" id="lockOthers"></div>
+  </div>
+
+  <div id="sideCol">
+  <details class="pairCard" id="profCard">
+  <summary class="meHead"><span class="pAv" id="meAv">M</span><span class="meWho"><b id="meName">—</b><small id="profSum">—</small></span><span class="meEdit">✏️ Modifier</span></summary>
+  <div class="panel">
+    <div class="pickRow"><select id="profSel"></select><button id="profAdd" title="Nouveau profil">➕</button><button id="profRen" title="Renommer">✏️</button><button id="profDel" title="Supprimer">🗑️</button></div>
+    <div class="pickRow" style="margin-top:8px"><span style="flex:none;min-width:70px">Je suis</span><select id="profGender"><option value="">Non précisé</option><option value="h">♂️ Un homme</option><option value="f">♀️ Une femme</option></select></div>
+    <div class="pickRow" style="margin-top:6px"><span style="flex:none;min-width:70px">Applis</span><select id="uiModeSel"><option value="simple">✨ Simple : l&#39;essentiel</option><option value="adv">🛠️ Avancé : tous les réglages</option></select></div>
+    <div class="pickRow" style="margin-top:6px"><span style="flex:none;min-width:70px">Je sers</span><select id="profDom"><option value="m">👑 Un Maître</option><option value="f">👑 Une Maîtresse</option></select></div>
+    <p class="muted" style="margin:4px 0 8px">Chaque profil a sa carrière, ses réglages, son équipement et ses partenaires. « Je suis » et « Je sers » accordent les phrases dites dans les jeux (ex. « Je suis fier / fière… », « Je veux plaire à … »).</p>
+  </div>
+  </details>
+
+  <details class="pairCard" id="statsCard" open>
+  <summary><span>📊 Mes statistiques</span><small id="stSum">—</small></summary>
+  <div class="panel" id="stBox"></div>
+  </details>
+
+  <details class="pairCard" id="safeCard">
+  <summary><span>🛡️ Sécurité</span><small id="safeSum">arrêt d'urgence toujours actif</small></summary>
+  <div class="panel">
+    <div class="panel capPanel" data-need="stim" style="margin:0 0 12px" id="capPanel">
+      <div class="pT">⚡ Plafond de shock <small class="muted" style="font-weight:400">toutes les applis</small></div>
+      <div class="capBig"><button type="button" id="capAllM" aria-label="Baisser de 5 %">−</button><b id="capVal">—</b><button type="button" id="capAllP" aria-label="Monter de 5 %">+</button></div>
+      <input id="capAll" type="range" min="0" max="100" step="1" aria-label="Plafond de shock" class="hidden">
+      <p class="muted" id="capTxt" style="margin:4px 0 0">Aucune appli ni aucun partenaire ne peut dépasser ce niveau.</p>
+    </div>
+    <div class="pT">🛑 Arrêt d'urgence</div>
+    <ul class="safeList">
+      <li><b>ARRÊT</b> en bas de chaque appli, ou quitter / revenir au menu</li>
+      <li class="pcOnly"><b>Espace</b> ou <b>Échap</b> sur ordinateur</li>
+      <li class="natOnly"><b>Volume bas 3 fois</b> en 2 s pendant une séance</li>
+      <li class="natOnly"><b>Bouton ARRÊT</b> de la notification (écran verrouillé, partenaire, sortie)</li>
+    </ul>
+    <label class="f natOnly"><span>📳 Secouer fort le téléphone = ARRÊT</span><input id="shakeStop" type="checkbox"></label>
+    <p class="muted" style="margin:4px 0 0">Coupe la vibration et le shock de toutes les applis, et la télécommande du partenaire.</p>
+    <div class="info" style="margin-top:12px">
+      <b>Avant de commencer :</b> lance <b>Intiface Central</b> (sur ce téléphone ou un PC du même Wi-Fi) et démarre son serveur.<br><br>
+      <b>Sécurité :</b> le bouton ARRÊT, le retour au menu ou quitter l'application coupent tout immédiatement. Teste toujours les intensités au plus bas d'abord. Pas d'électrostimulation au-dessus de la taille ni à travers le thorax, ni si tu as un stimulateur ou un problème cardiaque.
+    </div>
+  </div>
+  </details>
+
+  <details class="pairCard" id="eqCard">
+  <summary><span>🧰 Mon équipement</span><small id="eqSum">—</small></summary>
+  <div class="panel">
+    <div class="eq" id="eq" style="margin-top:12px">
+      <label><input type="checkbox" data-k="vib"><span class="ic">〰️</span><b>Jouet vibrant</b><small>via Intiface</small></label>
+      <label><input type="checkbox" data-k="stim"><span class="ic">⚡</span><b>E-stim</b><small>via Intiface, ou DG-LAB Coyote 3.0 en Bluetooth</small></label>
+      <label><input type="checkbox" data-k="hr"><span class="ic">❤️</span><b>Ceinture cardio</b><small>Bluetooth</small></label>
+      <label><input type="checkbox" data-k="cam"><span class="ic">📷</span><b>Caméra</b><small>du téléphone</small></label>
+      <label><input type="checkbox" data-k="gyro"><span class="ic">📱</span><b>Gyroscope</b><small>téléphone posé sur toi</small></label>
+    </div>
+    <p class="warn" id="eqWarn"></p>
+    <div class="panel" data-need="stim" style="margin-top:10px" id="cyPanel">
+      <div class="row" style="margin:0;align-items:center"><span style="flex:1;min-width:0">⚡ <b>DG-LAB Coyote 3.0</b><br><b id="cyMenu">—</b> <small class="muted" id="cyMenuSt"></small></span><button id="cyMenuBtn" style="flex:none;width:auto;padding:0 16px">Connecter</button></div>
+      <label class="f"><span>Canaux utilisés</span><select id="cyCh"><option value="AB">A et B</option><option value="A">A seulement</option><option value="B">B seulement</option></select></label>
+      <label class="f"><span>Plafond canal A (0–200)</span><input id="cyMaxA" type="number" min="0" max="200" step="1"></label>
+      <label class="f"><span>Plafond canal B (0–200)</span><input id="cyMaxB" type="number" min="0" max="200" step="1"></label>
+      <label class="f"><span>Forme d'onde</span><select id="cyWave"></select></label>
+      <div class="row" style="margin:6px 0 0"><button id="cyTest">⚡ Essai 2 s (30 % du plafond)</button></div><div class="muted" id="cyAct" style="text-align:right;font-size:12.5px"></div><div id="cyMenuList"></div>
+      <p class="muted" style="margin:6px 0 0">Ferme l'appli DG-LAB avant de connecter (une seule connexion à la fois). Les applis envoient le rôle ⚡ E-stim au Coyote : 100 % = le plafond de chaque canal, aussi enregistré dans l'appareil (même la molette ne peut pas le dépasser). Commence bas (10–20) et monte petit à petit.</p>
+    </div>
+    <div class="panel" data-need="hr" style="margin-top:10px">
+      <div class="row" style="margin:0;align-items:center"><span style="flex:1;min-width:0">❤️ <b>Ceinture cardio</b><br><b id="hrMenu">—</b> <small class="muted" id="hrMenuSt"></small></span><button id="hrMenuBtn" style="flex:none;width:auto;padding:0 16px">Connecter</button></div>
+      <p class="muted" style="margin:6px 0 0">Reste connectée dans tous les modes, se reconnecte toute seule, et le cardio est visible en direct sur la télécommande.</p>
+    </div>
+  </div>
+  </details>
+
+  <details class="pairCard" id="dataCard">
+  <summary><span>💾 Données et confidentialité</span><small>PIN · sauvegarde</small></summary>
+  <div class="panel">
+    <div class="row"><button id="profPin">🔒 PIN…</button><button id="profExp">📤 Exporter</button><button id="profImp">📥 Importer</button></div>
+    <input id="profFile" type="file" accept=".json,application/json,text/plain,application/octet-stream" class="hidden">
+    <p class="muted" style="margin:6px 0 0">La sauvegarde (fichier .json) permet de retrouver ce profil sur un autre téléphone ou sur ordinateur : « Importer » le recrée en nouveau profil, sans rien écraser. La galerie d'images d'Eye Contact n'est pas incluse. Le PIN est un simple verrou d'accès, les données ne sont pas chiffrées.</p>
+  </div>
+  </details>
+
+
+
+
+
+  <details class="pairCard" id="pairCard" open>
+  <summary><span>🎮 Partenaire</span><small id="pairSum">—</small></summary>
+  <div class="seg" id="roleSeg">
+    <button data-r="none">Seul·e</button>
+    <button data-r="wear">Je porte</button>
+    <button data-r="ctl">Je contrôle</button>
+  </div>
+
+  <!-- SEUL·E -->
+  <div class="panel pEmpty hidden" id="soloPanel">
+    <div class="pIco">💞</div>
+    <b>Jouer à deux</b>
+    <p class="muted">Relie ton téléphone à celui de ton/ta partenaire : il ou elle pilote tes jouets à distance, t'envoie des missions et suit tes progrès.</p>
+    <div class="pChoice">
+      <button data-r="wear"><b>🎀 Je porte</b><small>on me contrôle</small></button>
+      <button data-r="ctl"><b>🎯 Je contrôle</b><small>je pilote mon Sub</small></button>
+    </div>
+    <p class="muted" style="margin:10px 0 0;font-size:12.5px">Seul·e, toutes les applis restent disponibles, sauf Tribute et Obedience Deck qui demandent un Maître.</p>
+  </div>
+
+  <!-- PORTEUR -->
+  <div class="pGrid hidden" id="wearPanel">
+    <div class="panel pHead">
+      <div class="pAv" id="mstAv">👑</div>
+      <div class="pWho"><select id="mstSel" aria-label="Maître"></select><small id="wearLive">—</small></div>
+      <span class="pBadge hidden" id="wearMsBadge">👑 Master/Sub</span>
+    </div>
+    <div class="panel" id="permCard">
+      <div class="pT">Ce que ton Maître peut faire</div>
+      <div id="permBox">
+        <div class="seg pSeg" id="permSeg"><button data-v="view">👀 Voir</button><button data-v="vib">〰️ Vibrer</button><button data-v="full">🎮 Tout</button></div>
+        <select id="permLevel" class="hidden"><option value="view">Seulement voir</option><option value="vib">Voir + vibrations manuelles</option><option value="full">Tout : armer, désarmer, changer d'app, actions</option></select>
+        <small class="muted pHint" id="permHint"></small>
+        <div class="pRow"><span>〰️ Vibrations à distance, max</span><div class="stepper" data-for="vibCap"></div><input id="vibCap" type="number" min="0" max="100" value="60" class="hidden"></div>
+        <label class="f pRow"><span>🤫 En Sortie, rester discret·e</span><input id="discreet" type="checkbox" checked></label>
+        <div data-need="stim">
+          <label class="f pRow"><span>⚡ Bouton Shock autorisé</span><input id="allowStim" type="checkbox"></label>
+          <div class="pRow" id="stimCapRow"><span>⚡ Shock à distance, max</span><div class="stepper" data-for="stimCap"></div><input id="stimCap" type="number" min="0" max="100" value="20" class="hidden"></div>
+        </div>
+      </div>
+      <p class="pMsNote hidden" id="msPermNote"></p>
+      <label class="f pRow" data-need="cam"><span>📹 Voir ma caméra en direct<br><small class="muted">dans les applis avec caméra · rien n'est enregistré</small></span><input id="allowCam" type="checkbox"></label>
+    </div>
+    <div class="panel" id="msBox">
+      <label class="f"><span><b class="crown">👑 Mode Master/Sub</b><br><small class="muted" id="msState">désactivé</small></span><input id="msToggle" type="checkbox"></label>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px">Pleins pouvoirs au partenaire sur les vibrations et le Shock, et c'est lui qui fixe ton plafond de shock. Il faut ton accord et le sien ; chacun peut l'arrêter à tout moment.</p>
+    </div>
+  </div>
+
+  <!-- TÉLÉCOMMANDE -->
+  <div class="pGrid hidden" id="ctlPanel">
+    <div class="panel pHead">
+      <div class="pAv" id="subAv">S</div>
+      <div class="pWho"><select id="subSel" aria-label="Sub"></select><small id="subLive">—</small></div>
+      <span class="pBadge hidden" id="subMsBadge">👑 Master/Sub</span>
+      <div class="spEq pEq" id="subEq"></div>
+    </div>
+    <div class="panel" id="capCard">
+      <div class="pT">⚡ Plafond de shock</div>
+      <div class="capBig">
+        <button type="button" id="capMinus" aria-label="Baisser de 5 %">−</button>
+        <b id="sCapVal">—</b>
+        <button type="button" id="capPlus" aria-label="Monter de 5 %">+</button>
+      </div>
+      <div class="capBar"><i id="capBarI"></i></div>
+      <small class="muted" id="capNote">—</small>
+    </div>
+    <div class="panel" id="subStats"><div class="pT">📊 Statistiques</div><div id="subStatsBox"><p class="muted">—</p></div></div>
+  </div>
+  </details>
+
+  <details class="pairCard hidden" id="mCard" open>
+  <summary><span id="mTitle">📋 Mes missions</span><small id="mSum">—</small></summary>
+  <div class="panel" id="mSubView"><div id="mNotif"></div><div id="mList"></div></div>
+  <div class="panel hidden" id="mMstView">
+    <div id="subProf"></div>
+    <div class="row" style="margin:0 0 6px"><button id="mNew" class="primary">➕ Nouvelle mission</button></div>
+    <div id="mMList"></div>
+  </div>
+  </details>
+
+  <div id="pairFoot">
+    <details id="wearMore" class="panel more hidden"><summary>🔑 Code d'appairage et relais <small class="muted" id="wearMoreSum"></small></summary>
+      <p class="muted">Donne ce code à ton/ta partenaire : sur son téléphone, onglet Partenaire → « Je contrôle ». Contrôle : <b id="fp">—</b> (doit s'afficher pareil chez lui/elle).</p>
+      <div class="code" id="pairCode">—</div>
+      <div class="row"><button id="shareCode" class="primary">Partager</button><button id="copyCode">Copier</button><button id="newCode">Nouveau code</button></div>
+      <label class="f"><span>Relais</span><select id="broker"><option value="emqx">EMQX (Europe)</option><option value="hivemq">HiveMQ</option></select></label>
+      <div class="pManage"><span class="muted">Gérer la liste</span><button id="mstAdd" type="button">➕ Ajouter</button><button id="mstRen" type="button">✏️ Renommer</button><button id="mstDel" type="button">🗑️ Supprimer</button></div>
+      <p class="muted" style="font-size:12.5px">Chaque Maître (ou chaque appareil d'un même Maître : téléphone, PC…) a son propre code, ses permissions et son accord Master/Sub. Chiffré de bout en bout. Rien ne se passe tant que tu n'as pas armé (ou laissé armer) une session, et ton bouton ARRÊT annule toujours tout. Un armement à distance est précédé de 3 bips : ARRÊT pour refuser.</p>
+    </details>
+    <details id="ctlMore" class="panel more hidden"><summary>🔑 Code d'appairage et relais <small class="muted" id="ctlMoreSum"></small></summary>
+      <p class="muted">Colle le code partagé par la personne qui porte (onglet Partenaire → « Je porte »). Chaque Sub enregistrée garde son code.</p>
+      <textarea id="codeIn" rows="3" placeholder="XXXX-XXXX-…" autocomplete="off" autocapitalize="characters" spellcheck="false"></textarea>
+      <p class="muted">Contrôle : <b id="fpIn">—</b></p>
+      <label class="f"><span>Relais</span><select id="brokerIn"><option value="emqx">EMQX (Europe)</option><option value="hivemq">HiveMQ</option></select></label>
+      <div class="pManage"><span class="muted">Gérer la liste</span><button id="subAdd" type="button">➕ Ajouter</button><button id="subRen" type="button">✏️ Renommer</button><button id="subDel" type="button">🗑️ Supprimer</button></div>
+    </details>
+  </div>
+  </div>
+
+  <div id="wearerUI">
+    <div class="homeEq" id="homeEq"></div>
+    <a class="homeHero hidden" id="homeHero" href="#"></a>
+    <div class="homeFlt" id="homeFlt" role="tablist">
+      <button data-f="all" class="sel">Toutes</button><button data-f="cam">📷 Caméra</button><button data-f="out">🌳 Dehors</button><button data-f="duo">💞 À deux</button><button data-f="nocam">🙈 Sans caméra</button>
+    </div>
+    <h2 id="modesH">Toutes les applis</h2>
+    <p class="muted hidden" id="soloNote">Tribute et Obedience Deck demandent un Maître : choisis « Je porte » dans Partenaire pour les retrouver.</p>
+    <div id="modeGrid" style="display:flex;flex-direction:column;gap:14px;margin-top:12px">
+      <a class="card" id="m-motion" href="motion.html" style="--c:var(--vib)">
+        <h3>Posture Trainer</h3>
+        <p>Deux modes : <b>tenir</b> une posture enregistrée (anneaux de tolérance, rounds à l'aveugle, shocks surprise) ou <b>faire</b> les positions annoncées (garde-à-vous, Nadu, table…). La caméra juge, vibration si c'est tenu, shock sinon.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-deep" href="deep.html" style="--c:var(--acc)">
+        <h3>Blow Trainer</h3>
+        <p>Profondeur mesurée (bouche suivie par l'IA, gode coloré ou repère), compteur de 100 %, guide de rythme, consignes vocales, séries et pauses respiration imposées. Aussi sur ton/ta partenaire.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-denial" href="denial.html" style="--c:var(--stim)">
+        <h3>Denial Control</h3>
+        <p>Montée progressive, détection de l'approche, edges, fin autorisée ou refusée.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-public" href="public.html" style="--c:var(--warn)">
+        <h3>Public Play</h3>
+        <p>Taquineries discrètes en public : montée lente, plafond anti-bruit, selon que tu marches, es assis·e ou en transport. Fonctionne écran éteint.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-seek" href="seek.html" style="--c:#52d273">
+        <h3>Vibe &amp; Seek</h3>
+        <p>Chasse au trésor GPS : dessine une zone sur la carte, un trésor y est caché, les vibrations te guident. Creuse au bon endroit avant d'épuiser tes jetons. Fonctionne écran éteint.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-making" href="making.html" hidden style="--c:#c77dff">
+        <h3>Making Pose</h3>
+        <p>Une pose est annoncée (garde-à-vous, Nadu, à genoux, table…) : prends-la à temps et tiens-la. L'IA de la caméra juge la ressemblance : vibration si c'est bien, shock si tu t'en éloignes.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-tribute" href="tribute.html" style="--c:#ffd166">
+        <h3>Tribute</h3>
+        <p>Garde le doigt sur l'écran pendant une série de shocks croissants pour gagner des crédits de plaisir. Ton Maître les dépense en vibrations… quand il le décide.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-eyes" href="eyes.html" style="--c:#4cc9f0">
+        <h3>Eye Contact</h3>
+        <p>Regarde la caméra sans détourner les yeux : la vibration monte tant que le regard tient, un shock part dès que tu fuis ou fermes les yeux. Mode Trance : une voix te dicte des phrases à répéter à voix haute, bien répétées → vibration, ratées → shock.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-deck" href="deck.html" style="--c:#c77dff">
+        <h3>Obedience Deck</h3>
+        <p>Le Maître prépare des cartes cachées (immobilité, shocks, vagues, tease…). Un seul bouton : « Je me soumets ». Abandonner = pénalité de brat.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-mind" href="mind.html" style="--c:#4cc9f0">
+        <h3>Mind Games</h3>
+        <p>Master Mind (vert, orange, rouge), Simon sous vibration, séquence dictée à l'oreille : chaque erreur se paie, chaque série est récompensée.</p>
+        <div class="uses"></div>
+      </a>
+      <a class="card" id="m-ahegao" href="ahegao.html" style="--c:#ff7eb6">
+        <h3>Ahegao Detector</h3>
+        <p>L'IA de la caméra reconnaît ta tête d'ahegao : vibration tant que tu la fais, shock si tu ne la fais plus depuis trop longtemps.</p>
+        <div class="uses"></div>
+      </a>
+    </div>
+
+  </div>
+  <details class="pairCard" id="aboutCard" style="margin-top:14px">
+    <summary><span>ℹ️ À propos & mises à jour</span><small>version <b id="verCur">—</b></small></summary>
+    <div class="panel">
+      <label class="f"><span>Dépôt GitHub des versions (propriétaire/dépôt)</span><input id="updRepo" type="text" placeholder="ex. pseudo/bplaysure" autocapitalize="off" spellcheck="false" style="max-width:55vw"></label>
+      <label class="f"><span>Vérifier au lancement</span><input id="updAuto" type="checkbox" checked></label>
+      <div class="row"><button id="updCheck">🔄 Vérifier maintenant</button></div>
+      <div class="row"><button id="relayTest" type="button">📡 Tester les relais</button></div>
+      <p class="muted" id="relayRes" style="font-size:12.5px;margin:4px 0 0">Vérifie que chaque relais transmet et <b>garde</b> les messages (missions, fiche, plafond) pour un téléphone hors ligne.</p>
+      <p class="muted" id="updInfo"></p>
+    </div>
+  </details>
+  <p class="muted" id="envInfo"></p>
+  <div id="log" class="hidden"></div>
+</div>
+
+<script src="common.js"></script>
+<script src="outdoor.js"></script>
+<script src="partner.js"></script>
+<script src="game.js"></script>
+<script src="missions.js"></script>
+<script src="update.js"></script>
+<script>
+"use strict";
+nativeCall("setBackground", false);
+nativeCall("sensorsStop");
+
+/* ---------------- Équipement & modes ---------------- */
+const EXTRA = { motion: [], deep: ["cam", "gyro"], denial: ["hr", "cam", "gyro"], public: ["gyro"], ahegao: [], seek: ["stim"], making: [], tribute: [], eyes: [], deck: ["gyro"], mind: [] };
+function refresh(){
+  for (const k of Object.keys(MODE_REQ)) {
+    const card = $("m-" + k), box = card.querySelector(".uses"), m = MODE_REQ[k]; box.innerHTML = "";
+    [...m.out, ...m.req, ...EXTRA[k]].forEach(e => {
+      const s = document.createElement("span"); s.textContent = EQUIP_LABELS[e];
+      if (!Equip[e]) s.className = "no"; box.appendChild(s);
+    });
+    card.classList.toggle("off", !modeAllowed(k));
+  }
+  $("eqWarn").textContent = !Equip.vib && !Equip.stim ? "Coche au moins un jouet (vibrant ou e-stim) pour piloter quelque chose."
+    : (!Equip.cam && !Equip.gyro ? "Sans caméra ni gyroscope, seuls Denial Control et Public Play restent utilisables." : "");
+  applyEquip();
+}
+document.querySelectorAll("#eq input").forEach(i => {
+  i.checked = !!Equip[i.dataset.k];
+  i.onchange = () => { Equip[i.dataset.k] = i.checked; store.set("bpEquip", { vib: Equip.vib, stim: Equip.stim, hr: Equip.hr, cam: Equip.cam, gyro: Equip.gyro }); refresh(); eqSum(); Partner.send(true); };
+});
+
+/* ---------------- ❓ Aide de l'onglet Moi (les explications quittent les menus) ---------------- */
+(() => {
+  const sheet = document.createElement("div"); sheet.id = "helpSheet"; sheet.className = "hidden";
+  sheet.innerHTML = `<div class="hsBox"><div class="hsHead"><b>❓ Aide · Moi</b><button id="hsClose">✕</button></div><div class="hsBody">
+    <p class="hsIntro">Ici : ton profil (carrière, réglages, partenaires), ton équipement et ses connexions, les mises à jour.</p></div></div>`;
+  document.body.appendChild(sheet);
+  const hb = sheet.querySelector(".hsBody");
+  for (const id of ["profCard", "eqCard", "aboutCard"]) {
+    const card = $(id), ps = [...card.querySelectorAll("p.muted:not([id])")]; if (!ps.length) continue;
+    const h = document.createElement("h4"); h.className = "hsSec"; h.textContent = card.querySelector("summary span").textContent; hb.appendChild(h);
+    ps.forEach(p => hb.appendChild(p));
+  }
+  const add = (t, html) => { const h = document.createElement("h4"); h.className = "hsSec"; h.textContent = t; const p = document.createElement("p"); p.innerHTML = html; hb.append(h, p); };
+  add("🧰 Équipement", "Coche ce que tu utilises : les applis n'affichent que ce qui marche avec ton matériel. Une fois coché, la connexion de l'appareil (Coyote 3.0, ceinture cardio) apparaît juste en dessous et reste ouverte d'une appli à l'autre. Jouets et e-stim classiques passent par Intiface Central (🔌 Appareils dans chaque appli).");
+  $("meHelp").onclick = () => sheet.classList.remove("hidden");
+  sheet.addEventListener("click", e => { if (e.target === sheet || e.target.id === "hsClose") sheet.classList.add("hidden"); });
+})();
+const eqSum = () => { $("eqSum").textContent = Object.keys(EQUIP_LABELS).filter(k => Equip[k]).map(k => ({ vib: "〰️", stim: "⚡", hr: "❤️", cam: "📷", gyro: "📱" })[k]).join(" ") || "rien"; };
+
+/* ---------------- DG-LAB Coyote 3.0 ---------------- */
+$("cyWave").innerHTML = Object.entries(COYOTE_WAVES).map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
+$("cyCh").value = Coyote.cfg.ch; $("cyMaxA").value = Coyote.cfg.maxA; $("cyMaxB").value = Coyote.cfg.maxB; $("cyWave").value = Coyote.cfg.wave;
+const cySave = async () => {
+  // monter un plafond au-delà de 60 demande une confirmation
+  for (const [id, k] of [["cyMaxA", "maxA"], ["cyMaxB", "maxB"]]) {
+    const v = clamp(Math.round(+$(id).value || 0), 0, 200);
+    if (v > 60 && v > Coyote.cfg[k] && !await confirmDialog({ title: "Plafond élevé", html: `<p>Plafond ${k === "maxA" ? "A" : "B"} à <b>${v}</b> sur 200. Ne monte qu'après avoir testé les niveaux plus bas.</p>`, ok: "Confirmer" })) { $(id).value = Coyote.cfg[k]; return; }
+  } Coyote.save({ ch: $("cyCh").value, maxA: $("cyMaxA").value, maxB: $("cyMaxB").value, wave: $("cyWave").value }); $("cyMaxA").value = Coyote.cfg.maxA; $("cyMaxB").value = Coyote.cfg.maxB; };
+["cyCh", "cyMaxA", "cyMaxB", "cyWave"].forEach(id => $(id).onchange = cySave);
+Coyote.onChange(c => {
+  $("cyMenu").textContent = c.on ? "connecté" : c.st === "wait" ? "…" : "—";
+  $("cyMenuSt").textContent = c.on ? (c.bat >= 0 ? `🔋 ${c.bat} %` : "") : c.txt;
+  $("cyMenuBtn").textContent = c.on || c.st === "wait" ? "Déconnecter" : "Connecter";
+  $("cyMenuList").innerHTML = c.listHtml();
+  $("cyTest").disabled = !c.on; $("cyAct").textContent = c.on && c.a >= 0 ? `actuel : A ${c.a} · B ${c.b}` : "";
+  $("cyMaxA").closest("label").classList.toggle("hidden", c.cfg.ch === "B"); $("cyMaxB").closest("label").classList.toggle("hidden", c.cfg.ch === "A");
+});
+$("cyMenuBtn").onclick = async () => {
+  try { if (Coyote.on || Coyote.st === "wait") Coyote.disconnect(); else await Coyote.connect(); }
+  catch (e) { $("cyMenuSt").textContent = e.message; }
+};
+$("cyTest").onclick = async () => {
+  if (!await confirmDialog({ title: "⚡ Essai du Coyote", html: `<p>2 secondes à 30 % du plafond (A ${Coyote.cfg.maxA} / B ${Coyote.cfg.maxB} sur 200). Électrodes bien posées ?</p>`, ok: "Envoyer" })) return;
+  Coyote.test(30, 2);
+};
+
+/* ---------------- Ceinture cardio ---------------- */
+HR.onStatus = t => { $("hrMenuSt").textContent = t; };
+$("hrMenuBtn").onclick = async () => { try { await HR.connect(); } catch (e) { $("hrMenuSt").textContent = e.message; } };
+setInterval(() => { $("hrMenu").textContent = HR.live ? HR.bpm + " bpm" : "—"; }, 500);
+
+/* ---------------- Niveaux de progression à droite du nom de chaque app ---------------- */
+function showLevels(){
+  for (const a of Object.keys(GAME_APPS)) {
+    const h = $("m-" + a).querySelector("h3"); let t = h.querySelector(".lvlTag");
+    if (!t) { t = document.createElement("span"); t.className = "lvlTag"; t.style.float = "right"; h.appendChild(t); }
+    const g = Game.get(a); t.textContent = "Niv. " + g.lvl + (g.lvl >= MAX_LVL ? " 👑" : "");
+    if (a === "motion") { const m = Game.get("making"); t.textContent = `Tenir ${g.lvl} · Faire ${m.lvl}`; t.title = "Niveaux de carrière des deux modes"; }
+    t.classList.toggle("hidden", role === "ctl");
+  }
+}
+
+/* ---------------- Profils ---------------- */
+function renderProfiles(){
+  $("profSel").innerHTML = Profiles.list.map(p => `<option value="${p.id}">${p.pin ? "🔒 " : ""}${p.name.replace(/</g, "&lt;")}</option>`).join("");
+  $("profSel").value = Profiles.cur.id;
+  $("profDel").disabled = Profiles.list.length < 2;
+  $("profPin").textContent = Profiles.cur.pin ? "🔓 Retirer le PIN" : "🔒 Ajouter un PIN";
+  $("profGender").value = Profiles.cur.gender || ""; $("profDom").value = Profiles.cur.dom || "m";
+  if ($("meAv")) meHead();
+}
+const reloadMenu = () => { if (typeof Partner !== "undefined" && Partner.started) Partner.stop(); location.replace("index.html"); };
+$("profSel").onchange = () => { Profiles.switchTo($("profSel").value); reloadMenu(); };
+$("profGender").onchange = () => { Profiles.cur.gender = $("profGender").value || undefined; Profiles.save(); renderProfiles(); MissionsSub.publishAll(); SubWord.refresh(); toast("👤 Profil : " + ($("profGender").selectedOptions[0].textContent)); };
+$("profDom").onchange = () => { Profiles.cur.dom = $("profDom").value; Profiles.save(); renderProfiles(); MissionsSub.publishAll(); SubWord.refresh(); };
+$("profAdd").onclick = async () => {
+  const n = await confirmDialog({ title: "Nouveau profil", html: "<p>Il démarre vierge : niveau 1 partout, réglages par défaut, aucun partenaire.</p>", input: { placeholder: "Nom du profil", maxlength: 30 }, ok: "Créer" });
+  if (!n || !n.trim()) return; Profiles.switchTo(Profiles.add(n.trim())); reloadMenu();
+};
+$("profRen").onclick = async () => {
+  const n = await confirmDialog({ title: "Renommer le profil", input: { value: Profiles.cur.name, maxlength: 30 }, ok: "Renommer" });
+  if (!n || !n.trim()) return; Profiles.cur.name = n.trim().slice(0, 30); Profiles.save(); renderProfiles();
+};
+$("profDel").onclick = async () => {
+  const c = Profiles.cur;
+  if (!await confirmDialog({ title: `Supprimer « ${c.name} » ?`, html: "<p>Sa carrière, ses réglages et ses partenaires seront effacés de cet appareil. Exporte-le d'abord si tu veux le garder.</p>", check: "Je veux supprimer ce profil", ok: "Supprimer" })) return;
+  Profiles.remove(c.id); reloadMenu();
+};
+$("profPin").onclick = async () => {
+  const c = Profiles.cur;
+  if (c.pin) { if (await confirmDialog({ title: "Retirer le PIN ?", html: `<p>« ${c.name} » s'ouvrira sans code.</p>`, ok: "Retirer" })) { delete c.pin; Profiles.save(); renderProfiles(); } return; }
+  const a = await confirmDialog({ title: "Choisir un PIN", html: "<p>4 à 12 chiffres, demandé à chaque ouverture de l'appli sur ce profil.</p>", input: { type: "password", maxlength: 12, placeholder: "PIN" }, ok: "Suivant" });
+  if (a == null) return; if (!/^\d{4,12}$/.test(a)) return toast("PIN invalide", "4 à 12 chiffres", "#ff4d6d");
+  const b = await confirmDialog({ title: "Confirmer le PIN", input: { type: "password", maxlength: 12, placeholder: "PIN" }, ok: "Valider" });
+  if (b !== a) return toast("Les deux PIN ne correspondent pas", "", "#ff4d6d");
+  c.pin = Profiles.hash(c.id, a); Profiles.save(); sessionStorage.setItem("bpUnlocked", c.id); renderProfiles(); toast("🔒 PIN enregistré");
+};
+$("profExp").onclick = () => {
+  const d = Profiles.exportData(), day = new Date().toISOString().slice(0, 10);
+  saveTextFile(`BPlaysure-${Profiles.cur.name.replace(/[^\w-]+/g, "_")}-${day}.json`, JSON.stringify(d));
+  log(`📤 Sauvegarde du profil « ${Profiles.cur.name} » (${Object.keys(d.data).length} éléments).`);
+};
+$("profImp").onclick = () => $("profFile").click();
+$("profFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const o = JSON.parse(await f.text()); const name = o && o.name;
+    if (!await confirmDialog({ title: "Importer cette sauvegarde ?", html: `<p>Un <b>nouveau profil</b> « ${String(name || "?").replace(/</g, "&lt;")} » sera créé avec sa carrière et ses réglages. Aucun profil existant n'est modifié.</p>`, ok: "Importer" })) return;
+    const id = Profiles.importData(o); Profiles.switchTo(id); toast("📥 Profil importé"); setTimeout(reloadMenu, 600);
+  } catch (err) { toast("Import impossible", err.message, "#ff4d6d"); }
+};
+/* écran de verrouillage (profil protégé par PIN) */
+function showLock(){
+  const c = Profiles.cur; if (Profiles.unlocked) { $("lockScr").classList.add("hidden"); return false; }
+  $("lockScr").classList.remove("hidden"); $("lockName").textContent = c.name; $("lockPin").value = ""; $("lockMsg").textContent = "";
+  $("lockOthers").innerHTML = Profiles.list.filter(p => p.id !== c.id).map(p => `<button data-id="${p.id}">${p.pin ? "🔒 " : "👤 "}${p.name.replace(/</g, "&lt;")}</button>`).join("");
+  $("lockOthers").querySelectorAll("button").forEach(b => b.onclick = () => { Profiles.switchTo(b.dataset.id); reloadMenu(); });
+  setTimeout(() => $("lockPin").focus(), 100);
+  return true;
+}
+$("lockGo").onclick = () => { if (Profiles.unlock($("lockPin").value)) reloadMenu(); else { $("lockMsg").textContent = "PIN incorrect"; $("lockPin").value = ""; } };
+$("lockPin").onkeydown = e => { if (e.key === "Enter") $("lockGo").onclick(); };
+renderProfiles();
+
+/* ---------------- Présentation (icônes des applis, grand écran) ---------------- */
+document.querySelectorAll("a.card").forEach(c => {
+  const k = c.id.replace(/^m-/, ""), h = c.querySelector("h3");
+  if (h && MODE_ICONS[k] && !c.querySelector(".mIc")) { const i = document.createElement("span"); i.className = "mIc"; i.textContent = MODE_ICONS[k]; c.insertBefore(i, h); }
+});
+if (IS_DESKTOP) {   // libellés adaptés à un ordinateur
+  const lab = (k, t) => { const e = document.querySelector(`#eq [data-k="${k}"]`); if (e) e.parentElement.querySelector("small").textContent = t; };
+  lab("cam", "webcam"); lab("gyro", "absent sur ordinateur"); lab("hr", "Bluetooth (Chrome / Edge)"); lab("vib", "via Intiface Central"); lab("stim", "électrostimulation via Intiface Central");
+}
+/* ---------------- Onglets (téléphone) ---------------- */
+const TAB_TITLES = { apps: "Applis", partner: "Partenaire", me: "Moi" };
+function setTab(t){
+  document.body.dataset.tab = t; store.set("bpMenuTab", t);
+  document.querySelectorAll("#tabBar button").forEach(b => b.classList.toggle("sel", b.dataset.t === t));
+  $("tabTitle").textContent = TAB_TITLES[t]; $("tabTitle").classList.remove("hidden");
+  if (t === "partner") $("pairCard").open = true; window.scrollTo(0, 0);
+}
+document.querySelectorAll("#tabBar button").forEach(b => b.onclick = () => {
+  if (b.dataset.t === "apps" && typeof role !== "undefined" && role === "ctl") { openRemote(); return; }   // télécommande
+  setTab(b.dataset.t);
+});
+const wideMQ = matchMedia("(min-width:1000px)");
+wideMQ.addEventListener("change", () => setTab(document.body.dataset.tab || "apps"));
+function placeSide(){
+  // grand écran : « À propos » et l'environnement rejoignent la colonne latérale
+  const side = $("sideCol"), about = $("aboutCard"), env = $("envInfo");
+  if (wideMQ.matches) { side.appendChild(about); side.appendChild(env); }
+  else { const w = document.querySelector(".wrap"); w.appendChild(about); w.appendChild(env); }
+}
+wideMQ.addEventListener("change", placeSide); placeSide();
+function heroStats(){
+  const lv = Object.keys(GAME_APPS).map(a => Game.get(a).lvl), best = Math.max(...lv), sum = lv.reduce((x, y) => x + y, 0);
+  $("heroStats").innerHTML = [`👤 ${Profiles.cur.name.replace(/</g, "&lt;")}`, `🏆 ${sum} niveaux cumulés · meilleur niv. ${best}`, `📱 ${Object.keys(GAME_APPS).length} applis`, IS_DESKTOP ? "💻 version ordinateur" : ""].filter(Boolean).map(t => `<span>${t}</span>`).join("");
+}
+
+/* ---------------- Maîtres (porteur) ---------------- */
+function renderMasters(){
+  $("mstSel").innerHTML = Masters.list.map(x => `<option value="${x.id}">${x.name.replace(/</g, "&lt;")}${x.cfg.msWearer && x.cfg.msPartner && x.cfg.msCode === x.cfg.code ? " 👑" : ""}</option>`).join("");
+  $("mstSel").value = Masters.cur.id; $("mstDel").disabled = Masters.list.length < 2;
+}
+$("mstSel").onchange = () => { Masters.activate($("mstSel").value); reloadMenu(); };
+$("mstAdd").onclick = async () => {
+  const n = await confirmDialog({ title: "Ajouter un Maître", html: "<p>Un nouveau code sera créé pour lui (ou pour un autre appareil du même Maître, ex. « Zenkuh · PC »).</p>", input: { placeholder: "Nom", maxlength: 30 }, ok: "Ajouter" });
+  if (!n || !n.trim()) return; Masters.activate(Masters.add(n.trim())); reloadMenu();
+};
+$("mstRen").onclick = async () => { const n = await confirmDialog({ title: "Renommer", input: { value: Masters.cur.name, maxlength: 30 }, ok: "Renommer" }); if (n && n.trim()) { Masters.rename(Masters.cur.id, n.trim()); renderMasters(); } };
+$("mstDel").onclick = async () => {
+  if (!await confirmDialog({ title: `Supprimer « ${Masters.cur.name} » ?`, html: "<p>Son code et son accord Master/Sub seront oubliés.</p>", ok: "Supprimer" })) return;
+  Masters.remove(Masters.cur.id); reloadMenu();
+};
+renderMasters();
+
+/* ---------------- Subs enregistrées (télécommande) ---------------- */
+const Subs = (() => {
+  let s = store.get("bpSubs", null);
+  if (!s || !Array.isArray(s.list) || !s.list.length) { s = { list: [{ id: "s1", name: "Sub", code: store.get("bpRemoteCode", ""), broker: store.get("bpRemoteBroker", "emqx") }], active: "s1" }; store.set("bpSubs", s); }
+  if (!s.list.some(x => x.id === s.active)) s.active = s.list[0].id;
+  return { raw: s, get cur(){ return s.list.find(x => x.id === s.active); }, save(){ store.set("bpSubs", s); } };
+})();
+function renderSubs(){
+  $("subSel").innerHTML = Subs.raw.list.map(x => `<option value="${x.id}">${x.name.replace(/</g, "&lt;")}</option>`).join("");
+  $("subSel").value = Subs.cur.id; $("subDel").disabled = Subs.raw.list.length < 2;
+  $("codeIn").value = Subs.cur.code || ""; $("brokerIn").value = Subs.cur.broker || "emqx"; if (typeof fpIn === "function") fpIn();
+}
+$("subSel").onchange = () => { Subs.raw.active = $("subSel").value; Subs.save(); renderSubs(); moreState(); SubWord.refresh(); if (role === "ctl") MissionsMaster.start(); };
+$("subAdd").onclick = async () => {
+  const n = await confirmDialog({ title: "Ajouter une Sub", input: { placeholder: "Nom", maxlength: 30 }, ok: "Ajouter" });
+  if (!n || !n.trim()) return; const id = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  Subs.raw.list.push({ id, name: n.trim().slice(0, 30), code: "", broker: "emqx" }); Subs.raw.active = id; Subs.save(); renderSubs();
+};
+$("subRen").onclick = async () => { const n = await confirmDialog({ title: "Renommer", input: { value: Subs.cur.name, maxlength: 30 }, ok: "Renommer" }); if (n && n.trim()) { Subs.cur.name = n.trim().slice(0, 30); Subs.save(); renderSubs(); } };
+$("subDel").onclick = async () => {
+  if (!await confirmDialog({ title: `Supprimer « ${Subs.cur.name} » ?`, ok: "Supprimer" })) return;
+  Subs.raw.list = Subs.raw.list.filter(x => x.id !== Subs.cur.id); Subs.raw.active = Subs.raw.list[0].id; Subs.save(); renderSubs();
+};
+
+/* ---------------- Rôle ---------------- */
+let role = store.get("bpRole", Partner.cfg.enabled ? "wear" : "none");
+function setRole(r){
+  role = r; store.set("bpRole", r);
+  document.querySelectorAll("#roleSeg button").forEach(b => b.classList.toggle("sel", b.dataset.r === r));
+  $("wearPanel").classList.toggle("hidden", r !== "wear");
+  $("ctlPanel").classList.toggle("hidden", r !== "ctl");
+  $("soloPanel").classList.toggle("hidden", r !== "none");
+  $("wearMore").classList.toggle("hidden", r !== "wear"); $("ctlMore").classList.toggle("hidden", r !== "ctl");
+  if (typeof showLevels === "function") showLevels();
+  $("wearerUI").classList.toggle("hidden", r === "ctl");
+  $("eqCard").classList.toggle("hidden", r === "ctl");
+  // « Je contrôle » : le bouton central ouvre la télécommande
+  const mid = document.querySelector('#tabBar button[data-t="apps"]'); mid.lastChild.textContent = r === "ctl" ? "Télécommande" : "Applis";
+  moreState(); SubWord.refresh();
+  // seul·e : pas d'applis qui exigent un Maître
+  for (const k of MASTER_ONLY) { const c = $("m-" + k); if (c) c.classList.toggle("hidden", r === "none"); }
+  $("soloNote").classList.toggle("hidden", r !== "none");
+  if (r === "ctl" && document.body.dataset.tab === "apps" && typeof setTab === "function") setTab("partner");
+  const en = r === "wear";
+  if (Partner.cfg.enabled !== en) { Partner.cfg.enabled = en; Partner.save(); en ? Partner.start() : Partner.stop(); }
+  missionsRole(r);
+  updateState();
+}
+document.querySelectorAll("#roleSeg button, #soloPanel .pChoice button").forEach(b => b.onclick = () => setRole(b.dataset.r));
+
+/* ---------------- Porteur ---------------- */
+function showCode(){ $("pairCode").textContent = Partner.cfg.code; $("fp").textContent = Link.fingerprint(Partner.cfg.code); }
+const P = Partner.cfg;
+$("permLevel").value = P.level; $("vibCap").value = P.vibCap; $("discreet").checked = P.discreet;
+$("allowStim").checked = P.stim; $("stimCap").value = P.stimCap; $("broker").value = P.broker; $("allowCam").checked = !!P.cam;
+function savePerm(){
+  P.level = $("permLevel").value; P.vibCap = clamp(num("vibCap"), 0, 100); P.discreet = $("discreet").checked;
+  P.stim = $("allowStim").checked; P.stimCap = clamp(num("stimCap"), 0, 100);
+  $("stimCapRow").classList.toggle("hidden", !P.stim);
+  Partner.save(); Partner.send(true);
+}
+["permLevel", "vibCap", "discreet", "allowStim", "stimCap"].forEach(id => $(id).onchange = savePerm);
+/* caméra en direct : autorisation propre à chaque Maître (gardée d'une séance à l'autre) */
+$("allowCam").onchange = async () => {
+  if ($("allowCam").checked && !await confirmDialog({ title: "📹 Partager ta caméra ?", html: `<p>Dans les applis avec caméra, <b>${Masters.cur.name.replace(/</g, "&lt;")}</b> pourra voir ton image en direct depuis sa télécommande (ou seulement le schéma de l'IA si le débit est faible).</p><p>Un bandeau « 🔴 En direct » s'affiche tant qu'il ou elle regarde, avec un bouton pour couper. Rien n'est enregistré.</p>`, ok: "Autoriser" })) { $("allowCam").checked = false; return; }
+  P.cam = $("allowCam").checked; Partner.save(); Partner.send(true);
+  toast("📹 Caméra en direct", P.cam ? "autorisée pour " + Masters.cur.name : "désactivée", P.cam ? "var(--ok)" : "var(--mute)");
+};
+$("broker").onchange = () => { P.broker = $("broker").value; Partner.save(); Partner.restart(); missionsRole(role); };
+$("newCode").onclick = () => {
+  P.code = Link.newCode(); P.msPartner = false; P.msCode = null; P.msSince = null;   // nouveau partenaire = nouvel accord
+  Partner.save(); showCode(); Partner.restart(); log("Nouveau code."); updateMs(); missionsRole(role);
+};
+
+/* ---------------- Master/Sub ---------------- */
+function updateMs(){
+  $("msToggle").checked = !!P.msWearer;
+  const st = Partner.ms ? "✅ actif depuis le " + new Date(P.msSince).toLocaleDateString() + " — accord des deux enregistré"
+    : P.msWearer ? "⏳ proposé : en attente de l'accord du partenaire sur sa télécommande" : "désactivé";
+  $("msState").textContent = st;
+  $("msBox").classList.toggle("ms", Partner.ms);
+  $("permBox").classList.toggle("hidden", Partner.ms); $("msPermNote").classList.toggle("hidden", !Partner.ms);
+  if (Partner.ms) $("msPermNote").innerHTML = `👑 <b>Pleins pouvoirs</b> : vibrations et Shock sans plafond partenaire. Ton plafond de shock est fixé par ${Masters.cur.name.replace(/</g, "&lt;")} : <b>${StimCap.get()} %</b>.`;
+  wearHead();
+}
+$("msToggle").onchange = async () => {
+  if (!$("msToggle").checked) { Partner.msRevoke("wearer"); updateMs(); return; }
+  $("msToggle").checked = false;
+  const ok = await confirmDialog({
+    title: "👑 Activer le mode Master/Sub ?",
+    html: `<p>Une fois accepté aussi par ton/ta partenaire, il/elle aura les <b>pleins pouvoirs</b> :</p>
+      <ul><li>vibrations jusqu'à 100 %, sans plafond partenaire ni plafond de discrétion ;</li>
+      <li>Shock jusqu'à 100 %, jusqu'à 3 s, 1 s minimum entre deux${Equip.stim ? "" : " (si tu coches E-stim dans ton équipement)"} ;</li>
+      <li>armer, désarmer, changer d'app et toutes les actions des modes.</li></ul>
+      <p>Ce qui reste toujours à toi : le bouton <b>ARRÊT</b>, le « max % » de chaque appareil (Appareils), et ce réglage, que tu peux couper à tout moment.</p>
+      <p class="muted">Ce choix est enregistré : vous n'aurez pas à le refaire à chaque séance. Il est lié au code actuel (« Nouveau code » l'annule).</p>`,
+    check: "Je consens librement à donner ces pouvoirs à mon/ma partenaire",
+    ok: "Activer",
+  });
+  if (!ok) return;
+  P.msWearer = true; Partner.save(); log("👑 Mode Master/Sub proposé : en attente de l'accord du partenaire."); Partner.send(true); updateMs();
+};
+setInterval(updateMs, 1000);
+$("copyCode").onclick = async () => { try { await navigator.clipboard.writeText(P.code); $("copyCode").textContent = "Copié ✓"; } catch { $("copyCode").textContent = "Sélectionne le code"; } };
+$("shareCode").onclick = () => {
+  const txt = "Code BPlaysure (menu → Je contrôle) : " + P.code;
+  if (!nativeCall("share", txt)) { if (navigator.share) navigator.share({ text: txt }).catch(() => {}); else $("copyCode").onclick(); }
+};
+
+/* ---------------- Télécommande ---------------- */
+function fpIn(){ try { $("fpIn").textContent = Link.fingerprint($("codeIn").value); return true; } catch { $("fpIn").textContent = "—"; return false; } }
+let mRestart; const mReload = () => { clearTimeout(mRestart); mRestart = setTimeout(() => { if (role === "ctl") MissionsMaster.start(); }, 700); };
+$("codeIn").oninput = () => { Subs.cur.code = $("codeIn").value.trim(); Subs.save(); fpIn(); mReload(); };
+$("brokerIn").onchange = () => { Subs.cur.broker = $("brokerIn").value; Subs.save(); mReload(); };
+renderSubs();
+SubWord.src = () => {
+  if (role !== "ctl") return null;
+  const sp = store.get("bpMProf:" + Subs.cur.id, null) || store.get("bpPeerG:" + (Subs.cur.code || "").trim(), null);
+  return { g: sp ? sp.g || "" : "", dom: sp ? sp.dom || "m" : "m" };
+};
+/* code d'appairage et réglages repliés dès qu'une liaison a eu lieu une fois avec ce partenaire */
+function moreState(){
+  const lw = !!(P.code && store.get("bpLinked:" + P.code, 0)), lc = !!(Subs.cur.code && store.get("bpLinked:" + Subs.cur.code.trim(), 0));
+  // à l'ouverture (ou au changement de partenaire) : replié si déjà relié ; à la première liaison : on replie
+  const upd = (el, k, l) => { if (el.dataset.k !== k) { el.dataset.k = k; el.dataset.l = l ? 1 : ""; el.open = !l; } else if (l && !el.dataset.l) { el.dataset.l = 1; el.open = false; } };
+  upd($("wearMore"), P.code || "", lw); upd($("ctlMore"), Subs.cur.id + (Subs.cur.code || ""), lc);
+  $("wearMoreSum").textContent = lw ? "· déjà relié" : ""; $("ctlMoreSum").textContent = lc ? "· déjà relié" : "";
+}
+function openRemote(){
+  if (!fpIn()) {
+    $("fpIn").textContent = "code incomplet"; setTab("partner"); $("ctlMore").open = true; $("ctlMore").scrollIntoView({ block: "center" });
+    toast("🔑 Code manquant", "Colle d'abord le code de ton/ta partenaire."); return;
+  }
+  Subs.cur.code = $("codeIn").value.trim(); Subs.cur.broker = $("brokerIn").value; Subs.save();
+  store.set("bpRemoteCode", Subs.cur.code); store.set("bpRemoteBroker", Subs.cur.broker); store.set("bpRemoteName", Subs.cur.name);
+  location.href = "remote.html";
+}
+
+/* ---------------- Partenaire : en-têtes, plafonds −/+ et tableau de bord du Sub ---------------- */
+function initials(n){ return (String(n || "?").trim().split(/\s+/).map(w => w[0] || "").join("").slice(0, 2) || "?").toUpperCase(); }
+const EQN = { vib: "〰️ Vibrant", stim: "⚡ E-stim", hr: "❤️ Cardio", cam: "📷 Caméra", gyro: "📱 Gyro" };
+/* réglage −/+ de 5 en 5 (remplace la saisie d'un nombre) */
+function stepper(el){
+  const inp = $(el.dataset.for), step = 5;
+  el.innerHTML = `<button type="button" aria-label="Moins 5 %">−</button><b></b><button type="button" aria-label="Plus 5 %">+</button>`;
+  const [m, v, p] = el.children;
+  const show = () => { const x = clamp(+inp.value || 0, 0, 100); v.textContent = x + " %"; m.disabled = x <= 0; p.disabled = x >= 100; };
+  const go = d => { inp.value = clamp(Math.round((+inp.value + d) / step) * step, 0, 100); inp.dispatchEvent(new Event("change")); show(); };
+  m.onclick = () => go(-step); p.onclick = () => go(step); inp.addEventListener("change", show);
+  show();
+}
+document.querySelectorAll(".stepper").forEach(stepper);
+/* niveau de permission en 3 boutons */
+const PERM_HINT = { view: "Voit ta séance en direct, sans rien piloter.", vib: "Voit ta séance et envoie des vibrations à la main.", full: "Peut aussi armer, désarmer, changer d'appli et lancer les actions." };
+function permUI(){
+  const v = $("permLevel").value;
+  document.querySelectorAll("#permSeg button").forEach(b => b.classList.toggle("sel", b.dataset.v === v));
+  $("permHint").textContent = PERM_HINT[v] || "";
+}
+document.querySelectorAll("#permSeg button").forEach(b => b.onclick = () => { $("permLevel").value = b.dataset.v; $("permLevel").dispatchEvent(new Event("change")); permUI(); });
+permUI();
+function wearHead(){
+  $("mstAv").textContent = initials(Masters.cur.name);
+  $("wearLive").textContent = Partner.peerLive ? "● connecté" : "○ " + (Partner.status || "hors ligne");
+  $("wearLive").classList.toggle("on", !!Partner.peerLive);
+  $("wearMsBadge").classList.toggle("hidden", !Partner.ms);
+}
+/* Je contrôle : fiche, plafond de shock, statistiques (appelé par MissionsMaster.render) */
+function renderSubDash({ s, p, live, ok, cap }){
+  if (!s || !$("subAv")) return;
+  const nm = s.name.replace(/</g, "&lt;");
+  $("subAv").textContent = initials(s.name);
+  $("subLive").textContent = !ok ? "code à coller ci-dessous" : (live ? "● relais connecté" : "○ relais hors ligne") + (p ? " · fiche " + mAgo(p.at) : " · fiche pas encore reçue");
+  $("subLive").classList.toggle("on", !!(ok && live));
+  $("subMsBadge").classList.toggle("hidden", !(cap && cap.ms));
+  $("subEq").innerHTML = ok && p ? (p.eq || []).map(k => `<span>${EQN[k] || mEsc(k)}</span>`).join("") : "";
+  /* plafond */
+  $("capCard").classList.toggle("hidden", !ok);
+  const locked = !(cap && cap.ms), hasStim = !!(p && (p.eq || []).includes("stim"));
+  $("capCard").classList.toggle("locked", locked);
+  $("sCapVal").textContent = cap ? cap.v + " %" : "—";
+  $("capBarI").style.width = (cap ? cap.v : 0) + "%";
+  let note;
+  if (!p) note = `Le plafond s'affichera avec la fiche de ${nm}, envoyée dès qu'il/elle ouvre BPlaysure.`;
+  else if (!cap) note = `${nm} doit mettre à jour BPlaysure (v2.37 ou plus) pour que tu voies et règles son plafond.`;
+  else if (locked) note = `Réglé par ${nm} lui/elle-même. Pour le régler toi-même, ${nm} doit activer le <b>mode Master/Sub</b> (Partenaire → Je porte).` + (cap.pv ? ` Ton bouton Shock à distance est limité à ${cap.pv} %.` : "");
+  else note = (cap.pending ? `⏳ Envoyé : s'applique dès que ${nm} ouvre BPlaysure.` : `✓ Appliqué sur le téléphone de ${nm}.`) + " Aucune appli ni télécommande ne le dépasse.";
+  if (p && !hasStim) note += ` <span class="muted">(${nm} n'a pas coché d'e-stim.)</span>`;
+  $("capNote").innerHTML = note;
+  /* statistiques */
+  const box = $("subStatsBox"), st = p && p.st;
+  if (!ok) { box.innerHTML = `<div class="pEmptyIn"><p class="muted">Colle le code de ${nm} pour voir sa fiche, ses statistiques et régler son plafond.</p><button type="button" class="primary" id="pasteCode">🔑 Coller le code</button></div>`; $("pasteCode").onclick = () => { $("ctlMore").open = true; $("ctlMore").scrollIntoView({ block: "center" }); $("codeIn").focus(); }; return; }
+  if (!st) { box.innerHTML = `<p class="muted">${p ? `Les statistiques arriveront quand ${nm} aura mis à jour BPlaysure (v2.37 ou plus).` : `En attente de la fiche de ${nm} : elle arrive dès qu'il/elle ouvre BPlaysure.`}</p>`; return; }
+  const wk = st.d7.reduce((a, x) => a + x, 0), mx = Math.max(1, ...st.d7), wd = ["D", "L", "M", "M", "J", "V", "S"];
+  const bars = st.d7.map((v, i) => { const t = st.d0 - (6 - i) * 864e5; return `<div title="${fmtDur(v)}"><i style="height:${Math.max(3, Math.round(v / mx * 70))}px;opacity:${v ? 1 : .25}"></i>${wd[new Date(t).getDay()]}</div>`; }).join("");
+  const top = st.top || [], tmax = top.length ? top[0][1] : 1;
+  const aname = a => (MODE_ICONS[a] || "📱") + " " + (GAME_APPS[a] || modeName(a) || a);
+  const lv = p.lv ? Object.entries(p.lv) : [];
+  const dl = p.dl;
+  box.innerHTML = `
+    <div class="stTiles">
+      <div><small>7 derniers jours</small><b>${fmtDur(wk)}</b></div>
+      <div><small>Jours de suite</small><b>${st.streak} 🔥</b></div>
+      <div><small>Séances</small><b>${st.n}</b></div>
+      <div><small>Temps total</small><b>${fmtDur(st.tot)}</b></div>
+      <div><small>Défis réussis</small><b>${st.wins}</b></div>
+      <div><small>Dernière séance</small><b class="sm">${st.last ? mAgo(st.last) : "—"}</b></div>
+    </div>
+    <div class="stH">7 derniers jours</div><div class="stWeek">${bars}</div>
+    ${top.length ? `<div class="stH">Applis préférées</div>${top.map(([a, d]) => `<div class="stApp"><span>${mEsc(aname(a))}</span><span class="muted" style="font-size:12.5px">${fmtDur(d)}${p.lv && p.lv[a] ? ` · niv. ${p.lv[a][0]}` : ""}</span><div class="bar"><i style="width:${Math.round(d / tmax * 100)}%"></i></div></div>`).join("")}` : ""}
+    ${dl ? `<div class="stH">✋ Denial Control : profil appris</div><div class="learnCard"><ul class="learnList">
+      ${dl.hrD != null ? `<li>❤️ Edge vers <b>+${dl.hrD} bpm</b> au-dessus du repos</li>` : ""}
+      ${dl.tb1 ? `<li>⏱️ Premier edge environ <b>${EdgeLearn.fmtT(dl.tb1)}</b> après le début de la montée</li>` : ""}
+      ${dl.ratio && dl.e >= 3 && dl.ratio < .97 ? `<li>⚡ Les suivants arrivent <b>${Math.round((1 - dl.ratio) * 100)} % plus vite</b></li>` : ""}
+      <li>🎯 ${dl.e} edge${dl.e > 1 ? "s" : ""} sur ${dl.s} séance${dl.s > 1 ? "s" : ""}${dl.seen != null ? ` · détection automatique fiable à ${dl.seen} %` : ""}</li></ul></div>` : ""}
+    ${lv.length && !top.length ? `<div class="stH">Carrière</div><div class="spLv">${lv.map(([a, [l, w]]) => `<span>${mEsc(GAME_APPS[a] || a)} <b>Niv. ${l}</b>${w ? ` · ${w} 🏆` : ""}</span>`).join("")}</div>` : ""}`;
+}
+async function capStep(d){
+  const c = MissionsMaster.capState();
+  if (!c) return toast("⚡ Plafond de shock", "La fiche de ton/ta partenaire n'est pas encore arrivée.");
+  if (!c.ms) return toast("⚡ Plafond verrouillé", "Il faut le mode Master/Sub, activé par ton/ta partenaire.");
+  const nv = clamp(c.v + d, 0, 100); if (nv === c.v) return;
+  if (nv > 60 && c.v <= 60 && !await confirmDialog({ title: "⚡ Plafond au-dessus de 60 % ?", html: "<p>Un shock fort peut faire mal. Assure-toi que ton/ta partenaire est d'accord.</p>", ok: `Monter à ${nv} %` })) return;
+  if (!MissionsMaster.setCap(nv)) toast("Relais", "Pas encore connecté au relais : réessaie dans un instant.");
+}
+$("capMinus").onclick = () => capStep(-5);
+$("capPlus").onclick = () => capStep(5);
+
+/* ---------------- État de la liaison ---------------- */
+/* Volet « Partenaire » repliable : replié automatiquement une fois la liaison établie */
+const pairOpen = store.get("open:menu:pair", null);
+if (pairOpen !== null) $("pairCard").open = pairOpen;
+$("pairCard").addEventListener("toggle", () => store.set("open:menu:pair", $("pairCard").open));
+function pairSummary(){
+  let t;
+  if (role === "none") t = "seul·e";
+  else if (role === "ctl") { let fp = "—"; try { fp = Link.fingerprint($("codeIn").value); } catch {} t = `je contrôle « ${Subs.cur.name} » · code ` + fp; }
+  else t = `je porte · ${Masters.cur.name} · ` + (Partner.ms ? "👑 Master/Sub · " : "") + (Partner.peerLive ? "connecté ✓" : Partner.status);
+  $("pairSum").textContent = t;
+  if (role === "wear" && Partner.peerLive && !store.get("bpPairedOnce", false)) {
+    store.set("bpPairedOnce", true);
+    if (store.get("open:menu:pair", null) === null) $("pairCard").open = false;   // 1re connexion réussie : on replie
+  }
+}
+setInterval(pairSummary, 700);
+
+function updateState(){
+  const el = $("partnerState");
+  el.classList.toggle("hidden", role !== "wear");
+  el.textContent = Partner.peerLive ? "🎮 partenaire connecté" : "🎮 " + Partner.status;
+  el.classList.toggle("on", Partner.peerLive);
+}
+Partner.onStatus = updateState;
+if (!Profiles.unlocked) Partner.cfg.enabled = false;   // profil verrouillé : aucune liaison avant le PIN (sans l'enregistrer)
+Partner.init("menu", { telemetry: () => ({ phase: "Au menu" }) });
+/* Interface des applis : Simple / Avancé */
+$("uiModeSel").value = UIMode.get();
+$("uiModeSel").onchange = () => { UIMode.set($("uiModeSel").value); toast($("uiModeSel").value === "adv" ? "🛠️ Applis en mode Avancé" : "✨ Applis en mode Simple", $("uiModeSel").value === "adv" ? "tous les réglages visibles" : "l'essentiel seulement"); };
+
+/* Arrêt d'urgence : options selon l'appareil */
+document.querySelectorAll(".natOnly").forEach(e => e.classList.toggle("hidden", !NATIVE));
+document.querySelectorAll(".pcOnly").forEach(e => e.classList.toggle("hidden", NATIVE));
+$("shakeStop").checked = store.get("shakeStop", true) !== false;
+$("shakeStop").onchange = () => { store.set("shakeStop", $("shakeStop").checked); toast($("shakeStop").checked ? "📳 Secouer = ARRÊT activé" : "📳 Secouer = ARRÊT désactivé"); };
+
+/* Mes statistiques (séances enregistrées par chaque appli + carrière) */
+function fmtDur(s){ s = Math.round(s); if (s < 60) return s + " s"; const m = Math.round(s / 60); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0"); }
+function renderStats(){
+  const l = Stats.all(), now = new Date(), day = 864e5;
+  const d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const total = l.reduce((a, x) => a + x.d, 0), week = l.filter(x => x.t >= d0 - 6 * day), weekT = week.reduce((a, x) => a + x.d, 0);
+  // série : jours consécutifs avec au moins une séance (aujourd'hui ou hier compris)
+  const days = new Set(l.map(x => { const d = new Date(x.t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }));
+  let streak = 0, cur = days.has(d0) ? d0 : d0 - day; while (days.has(cur)) { streak++; cur -= day; }
+  let wins = 0, xp = 0; for (const a of Object.keys(GAME_APPS)) { const g = Game.get(a); wins += g.wins; xp += g.xp; }
+  $("stSum").textContent = l.length ? `${fmtDur(total)} · ${l.length} séance${l.length > 1 ? "s" : ""}` : "aucune séance";
+  if (!l.length) { $("stBox").innerHTML = `<p class="muted" style="margin:8px 0">Tes séances apparaîtront ici dès que tu auras armé une appli : temps de jeu, jours de suite, applis préférées, défis réussis.</p>`; return; }
+  const per = {}; for (const x of l) { const p = per[x.a] || (per[x.a] = { d: 0, n: 0, w: 0 }); p.d += x.d; p.n++; if (x.w) p.w++; }
+  const top = Object.entries(per).sort((a, b) => b[1].d - a[1].d), maxD = top[0][1].d;
+  const wd = ["D", "L", "M", "M", "J", "V", "S"], bars = [];
+  let maxDay = 1; const dd = []; for (let i = 6; i >= 0; i--) { const t = d0 - i * day, v = l.filter(x => x.t >= t && x.t < t + day).reduce((a, x) => a + x.d, 0); dd.push([t, v]); maxDay = Math.max(maxDay, v); }
+  for (const [t, v] of dd) bars.push(`<div title="${fmtDur(v)}"><i style="height:${Math.max(3, Math.round(v / maxDay * 70))}px;opacity:${v ? 1 : .25}"></i>${wd[new Date(t).getDay()]}</div>`);
+  const name = a => (MODE_ICONS[a] || "📱") + " " + (GAME_APPS[a] || modeName(a) || a);
+  $("stBox").innerHTML = `
+    <div class="stTiles">
+      <div><small>Temps total</small><b>${fmtDur(total)}</b></div>
+      <div><small>7 derniers jours</small><b>${fmtDur(weekT)}</b></div>
+      <div><small>Jours de suite</small><b>${streak} 🔥</b></div>
+      <div><small>Séances</small><b>${l.length}</b></div>
+      <div><small>Défis réussis</small><b>${wins}</b></div>
+      <div><small>XP</small><b>${xp}</b></div>
+    </div>
+    <div class="stH">7 derniers jours</div><div class="stWeek">${bars.join("")}</div>
+    <div class="stH">Par appli</div>
+    ${top.map(([a, p]) => `<div class="stApp"><span>${name(a).replace(/</g, "&lt;")}</span><span class="muted" style="font-size:12.5px">${fmtDur(p.d)} · ${p.n}× · niv. ${Game.get(a).lvl}</span><div class="bar"><i style="width:${Math.round(p.d / maxD * 100)}%"></i></div></div>`).join("")}
+    <div class="stH">Dernières séances</div>
+    ${l.slice(-5).reverse().map(x => `<div class="stApp" style="grid-template-columns:minmax(0,1fr) auto"><span>${name(x.a).replace(/</g, "&lt;")} <small class="muted">${new Date(x.t).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} ${new Date(x.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</small></span><span>${fmtDur(x.d)} ${x.w === true ? "✅" : x.w === false ? "❌" : ""}</span></div>`).join("")}
+    ${learnHtml()}`;
+  const lr = $("learnReset"); if (lr) lr.onclick = async () => { if (await confirmDialog({ title: "Effacer le profil appris ?", html: "Denial Control repartira de zéro : ses réglages actuels sont gardés, mais il réapprendra tes edges.", ok: "Effacer" })) { EdgeLearn.reset(); renderStats(); toast("🧠 Profil appris effacé", ""); } };
+}
+function learnHtml(){
+  const p = EdgeLearn.profile(); if (!p.edges && !p.early) return "";
+  return `<div class="stH">✋ Denial Control : profil appris</div><div class="learnCard">${EdgeLearn.html(p)}<div class="row" style="margin-top:6px"><button type="button" id="learnReset" class="ghost">Effacer le profil appris</button></div></div>`;
+}
+renderStats(); addEventListener("pageshow", renderStats);
+
+/* Premier lancement : présentation guidée en 3 étapes (une seule fois, « Passer » à tout moment) */
+function onboarding(force){
+  if (!force && (localStorage.getItem("bpOnboarded") || Profiles.list.length > 1 || Stats.all().length)) return;
+  const bg = document.createElement("div"); bg.className = "modalBg obBg";
+  const eqKeys = ["vib", "stim", "hr", "cam", "gyro"], eqIc = { vib: "〰️", stim: "⚡", hr: "❤️", cam: "📷", gyro: "📱" };
+  const steps = [
+    () => `<div class="obStep">1 / 3</div><h3>Bienvenue dans BPlaysure 👋</h3>
+      <p class="muted">Des jeux qui pilotent tes jouets connectés, seul·e ou avec un·e partenaire. Commençons par toi.</p>
+      <label class="f"><span>Ton prénom ou pseudo</span><input id="obName" maxlength="24" value="${(Profiles.cur.name || "").replace(/"/g, "&quot;")}"></label>
+      <label class="f"><span>Je suis</span><select id="obG"><option value="">Non précisé</option><option value="h">Un homme</option><option value="f">Une femme</option></select></label>`,
+    () => `<div class="obStep">2 / 3</div><h3>Ton équipement</h3><p class="muted">Coche ce que tu as : les applis et les réglages s'adaptent.</p>
+      <div class="obEq">${eqKeys.map(k => `<label><input type="checkbox" data-ob="${k}" ${Equip[k] ? "checked" : ""}><span>${eqIc[k]}</span>${EQUIP_LABELS[k]}</label>`).join("")}</div>
+      <p class="muted" style="font-size:13px">Jouets et e-stim passent par <b>Intiface Central</b> (gratuit), à lancer sur ce téléphone ou un PC du même Wi-Fi. Le DG-LAB Coyote 3.0 se connecte aussi directement en Bluetooth.</p>`,
+    () => `<div class="obStep">3 / 3</div><h3>Ta sécurité d'abord 🛑</h3>
+      ${Equip.stim ? `<label class="f"><span>⚡ Plafond de shock (toutes les applis)</span><b id="obCapV">${StimCap.own()} %</b></label><input id="obCap" type="range" min="0" max="60" value="${Math.min(60, StimCap.own())}" style="width:100%">
+      <p class="muted" style="font-size:13px">Commence bas (10–20 %). Tu pourras le changer dans Moi › Mon équipement. Pas d'e-stim au-dessus de la taille ni à travers le thorax, ni avec un stimulateur cardiaque.</p>` : ""}
+      <p style="margin:8px 0 4px"><b>Tout couper à tout moment :</b></p>
+      <ul class="safeList"><li>le bouton <b>ARRÊT</b> rouge de chaque appli</li>${NATIVE ? "<li><b>volume bas 3 fois</b> ou <b>secouer</b> le téléphone</li>" : "<li><b>Espace</b> ou <b>Échap</b></li>"}<li>quitter l'appli ou revenir au menu</li></ul>
+      <p class="muted" style="font-size:13px">Pour un premier essai : <b>Posture Trainer › 🧪 Essai 5 s</b>, sans vibration ni shock.</p>`,
+  ];
+  let i = 0;
+  const save = () => {
+    if (i === 0) { const n = ($("obName").value || "").trim().slice(0, 24); if (n) Profiles.cur.name = n; Profiles.cur.gender = $("obG").value || undefined; Profiles.save(); }
+    if (i === 1) { bg.querySelectorAll("[data-ob]").forEach(c => { Equip[c.dataset.ob] = c.checked; }); store.set("bpEquip", { ...Equip }); }
+    if (i === 2 && $("obCap")) StimCap.setOwn(+$("obCap").value);
+  };
+  const show = () => {
+    bg.innerHTML = `<div class="modal obModal">${steps[i]()}<div class="row" style="margin-top:14px"><button class="obSkip">Passer</button><button class="primary obNext">${i < steps.length - 1 ? "Suivant ›" : "C'est parti !"}</button></div></div>`;
+    if ($("obG")) $("obG").value = Profiles.cur.gender || "";
+    if ($("obCap")) $("obCap").oninput = () => { $("obCapV").textContent = $("obCap").value + " %"; };
+    bg.querySelector(".obSkip").onclick = done;
+    bg.querySelector(".obNext").onclick = () => { save(); if (++i < steps.length) show(); else done(); };
+  };
+  const done = () => { localStorage.setItem("bpOnboarded", "1"); bg.remove(); location.reload(); };
+  document.body.appendChild(bg); show();
+}
+setTimeout(onboarding, 300);
+
+/* Plafond de shock global (Moi › Mon équipement) ; en Master/Sub, le Maître le fixe */
+let capConfirmed = false;
+function capUI(){
+  const imp = StimCap.imposed(), v = StimCap.get();
+  if (document.activeElement !== $("capAll")) $("capAll").value = v;
+  $("capAll").disabled = imp;
+  $("capVal").textContent = (document.activeElement === $("capAll") ? $("capAll").value : v) + " %";
+  $("capTxt").textContent = imp ? "👑 Fixé par ton Maître (mode Master/Sub). Il s'applique à toutes les applis et à ses commandes."
+    : "Aucune appli ni aucun partenaire ne peut dépasser ce niveau. Monte toujours progressivement.";
+}
+$("capAll").addEventListener("input", () => { $("capVal").textContent = $("capAll").value + " %"; });
+$("capAll").addEventListener("change", async () => {
+  const v = +$("capAll").value;
+  if (v > 60 && !capConfirmed && !(await confirmDialog({ title: "⚡ Plafond de shock élevé", html: `Autoriser jusqu'à <b>${v} %</b> dans toutes les applis ?`, ok: "Oui, " + v + " %" }))) { capUI(); return; }
+  if (v > 60) capConfirmed = true;
+  StimCap.setOwn(v); capUI(); log(`⚡ Plafond de shock : ${v} % (toutes les applis)`);
+});
+$("capAllM").onclick = () => capBtn(-5); $("capAllP").onclick = () => capBtn(5);
+function capBtn(d){
+  if ($("capAll").disabled) return toast("👑 Plafond fixé par ton Maître", "Le mode Master/Sub est actif.");
+  const v = clamp(Math.round((StimCap.get() + d) / 5) * 5, 0, 100); if (v === StimCap.get()) return;
+  $("capAll").value = v; $("capAll").dispatchEvent(new Event("change"));
+}
+capUI(); setInterval(capUI, 1000);
+setInterval(() => { $("capAllM").disabled = $("capAllP").disabled = $("capAll").disabled; $("safeSum").textContent = (Equip.stim ? `⚡ ${StimCap.get()} % · ` : "") + "arrêt d'urgence actif"; }, 1000);
+
+/* ---------------- Moi : en-tête du profil ---------------- */
+function meHead(){
+  $("meAv").textContent = initials(Profiles.cur.name);
+  $("meName").textContent = Profiles.cur.name;
+  const g = Profiles.cur.gender, d = Profiles.cur.dom || "m";
+  $("profSum").textContent = [g === "h" ? "♂️ homme" : g === "f" ? "♀️ femme" : "", d === "f" ? "sert une Maîtresse" : "sert un Maître", UIMode.get() === "adv" ? "applis : Avancé" : "applis : Simple", Profiles.list.length > 1 ? Profiles.list.length + " profils" : ""].filter(Boolean).join(" · ");
+}
+setInterval(meHead, 1000);
+
+/* ---------------- Accueil Applis : équipement, reprendre, filtres ---------------- */
+const HOME_CAT = { cam: ["motion", "deep", "eyes", "ahegao", "making"], out: ["public", "seek"], duo: ["tribute", "deck"], nocam: ["denial", "public", "seek", "tribute", "deck", "mind"] };
+function homeEq(){
+  const L = { vib: "〰️ Vibrant", stim: "⚡ E-stim", hr: "❤️ Cardio", cam: "📷 Caméra", gyro: "📱 Gyro" };
+  const on = Object.keys(L).filter(k => Equip[k]);
+  const extra = [];
+  if (Equip.stim && typeof Coyote !== "undefined" && Coyote.cfg && Coyote.on) extra.push(`<span class="on">⚡ Coyote connecté</span>`);
+  if (Equip.hr && $("hrMenu") && /\d/.test($("hrMenu").textContent)) extra.push(`<span class="on">❤️ ${$("hrMenu").textContent}</span>`);
+  $("homeEq").innerHTML = (on.length ? on.map(k => `<span>${L[k]}</span>`).join("") : `<span>Aucun équipement choisi</span>`) + extra.join("") + `<button type="button" id="homeEqBtn">${on.length ? "Modifier ›" : "Choisir ›"}</button>`;
+  $("homeEqBtn").onclick = () => { setTab("me"); $("eqCard").open = true; setTimeout(() => $("eqCard").scrollIntoView({ block: "start", behavior: "smooth" }), 50); };
+}
+function homeHero(){
+  const h = $("homeHero"), l = Stats.all(), last = l.length ? l[l.length - 1] : null;
+  let a = last && last.a; if (a === "making") a = "motion";
+  const card = a && $("m-" + a);
+  if (!card || card.hidden || card.classList.contains("hidden") || getComputedStyle(card).display === "none" && !card.classList.contains("fltHide")) { h.classList.add("hidden"); return; }
+  let lvl = ""; try { const g = Game.get(last.a); if (g && g.lvl) lvl = "Niv. " + g.lvl + " · "; } catch {}
+  h.href = card.getAttribute("href"); h.style.setProperty("--c", card.style.getPropertyValue("--c") || "#ff3d9a");
+  h.innerHTML = `<span class="hIc">${MODE_ICONS[a] || "🎮"}</span><span><small>Reprendre</small><b>${card.querySelector("h3").firstChild.textContent.trim()}</b><span class="hSub">${lvl}${mAgo(last.t)}</span></span><span class="hGo">Jouer</span>`;
+  h.classList.remove("hidden");
+}
+$("homeHero").addEventListener("click", e => { if (!Partner.started) return; e.preventDefault(); Partner.nav(); setTimeout(() => { location.href = $("homeHero").getAttribute("href"); }, 200); });
+function homeFilter(f){
+  store.set("homeFlt", f);
+  document.querySelectorAll("#homeFlt button").forEach(b => b.classList.toggle("sel", b.dataset.f === f));
+  document.querySelectorAll("#modeGrid .card").forEach(c => { const k = c.id.slice(2); c.classList.toggle("fltHide", f !== "all" && !(HOME_CAT[f] || []).includes(k)); });
+  $("modesH").textContent = { all: "Toutes les applis", cam: "Avec la caméra", out: "Dehors", duo: "À deux", nocam: "Sans caméra" }[f] || "Applis";
+}
+document.querySelectorAll("#homeFlt button").forEach(b => b.onclick = () => homeFilter(b.dataset.f));
+homeFilter(store.get("homeFlt", "all")); homeEq(); homeHero(); meHead();
+setInterval(() => { if (document.body.dataset.tab === "apps") { homeEq(); homeHero(); } }, 2000);
+addEventListener("pageshow", () => { homeEq(); homeHero(); });
+
+$("m-motion").href = MODE_PAGES[store.get("postureMode", "motion")] || "motion.html";   // Posture Trainer : dernier mode utilisé
+document.querySelectorAll("a.card").forEach(a => a.addEventListener("click", e => {
+  if (!Partner.started) return;
+  e.preventDefault(); Partner.nav(); setTimeout(() => { location.href = a.getAttribute("href"); }, 200);
+}));
+setInterval(updateState, 500);
+
+showCode(); refresh(); updateMs(); pairSummary();
+heroStats();
+setTab(store.get("bpMenuTab", role === "ctl" ? "partner" : "apps"));
+missionsInit(); eqSum();
+if (!showLock()) { savePerm(); setRole(role); }
+if (store.get("open:menu:pair", null) === null && (store.get("bpPairedOnce", false) || (role === "ctl" && fpIn()))) $("pairCard").open = false;
+$("envInfo").textContent = (NATIVE ? "Application Android" : "Navigateur") +
+  " · Bluetooth : " + (NATIVE || navigator.bluetooth ? "oui" : "non") +
+  " · Caméra : " + (navigator.mediaDevices ? "oui" : "non") +
+  " · Capteurs : " + (typeof DeviceMotionEvent !== "undefined" ? "oui" : "non");
+if (!NATIVE && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+Update.init();
+$("relayTest").onclick = async () => {
+  $("relayTest").disabled = true; $("relayRes").textContent = "Test en cours (≈ 15 s)…";
+  const r = await relayTest(); $("relayTest").disabled = false;
+  $("relayRes").innerHTML = Object.entries(r).map(([k, v]) => `<b>${k}</b> : ${v.live ? "✅ direct" : "❌ direct"} · ${v.kept ? "✅ garde les messages" : "❌ ne garde pas les messages"}`).join("<br>")
+    + (Object.values(r).some(v => v.kept) ? "<br>Missions et fiches passent (BPlaysure utilise les deux relais)." : "<br>⚠ Aucun relais ne garde les messages : les missions n'arriveront que si les deux téléphones sont connectés en même temps.");
+};
+</script>
+</body>
+</html>

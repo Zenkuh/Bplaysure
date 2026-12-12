@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f0f13">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Eye Contact</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .camWrap{position:relative}
+  .camWrap video{max-height:none}
+  #faceOv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #banner.on{background:#103040;color:#4cc9f0}
+  #calBox{background:#132a3a;border:1px solid #1f4a5a;border-radius:12px;padding:10px;margin:8px 0;text-align:center;font-weight:700}
+  .radarRow{display:flex;gap:12px;align-items:center;margin:8px 0}
+  #radar{width:140px;height:140px;flex:none;background:#0b1820;border-radius:50%}
+  @media (max-height:720px){ #radar{width:96px;height:96px} .radarRow{margin:4px 0} }
+  /* plein écran de distraction */
+  #fs{position:fixed;inset:0;z-index:9000;background:#000;overflow:hidden;touch-action:none;user-select:none}
+  #fsImg,#fsVid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;max-height:none;border-radius:0;background:#000}
+  #fsCv{position:absolute;inset:0;width:100%;height:100%}
+  #fsFrame{position:absolute;inset:0;pointer-events:none;transition:box-shadow .25s}
+  #fsTarget{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 12px #fff;animation:tgt 1.4s ease-in-out infinite;pointer-events:none}
+  #fsTarget::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff}
+  @keyframes tgt{50%{transform:scale(.7);opacity:.6}}
+  #fsHud{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));text-align:center;font:700 15px system-ui;color:#fff;text-shadow:0 0 6px #000;pointer-events:none}
+  #fsRadar{position:absolute;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));width:90px;height:90px;border-radius:50%;background:#0008;pointer-events:none}
+  #fsBtns{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #fsBtns button{flex:1;min-height:46px;border-radius:12px;font-weight:800;border:0}
+  #fsStop{background:#d62839;color:#fff}
+  #fsExit{background:#ffffff22;color:#fff;position:relative;overflow:hidden}
+  #fsExit i{position:absolute;left:0;top:0;bottom:0;width:0;background:#ffffff44}
+  /* vue caméra : vidéo sur tout l'écran, monitoring en superposition transparente */
+  body.camFull .camWrap{position:fixed;inset:0;z-index:8000;background:#000;margin:0}
+  body.camFull .camWrap video{width:100%;height:100%;max-height:none;border-radius:0;object-fit:cover}
+  #camHud,#camBar,#camRadar{display:none}
+  body.camFull #camHud{display:block;position:fixed;left:0;right:0;top:0;z-index:8001;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000;pointer-events:none;background:linear-gradient(#0008,#0000)}
+  #camHud .hS{font:800 17px system-ui}
+  #camHud .hL{font:600 13px system-ui;opacity:.9;margin-top:3px}
+  #camHud .hBars{display:flex;gap:8px;margin-top:6px;max-width:420px}
+  #camHud .hBars div{flex:1;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}
+  #camHud .hBars i{display:block;height:100%;width:0}
+  body.camFull #camBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8001;gap:8px;padding:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#0009)}
+  #camBar button{flex:1;min-height:46px;border-radius:12px;border:1px solid #ffffff30;background:#00000055;color:#fff;font-weight:800;backdrop-filter:blur(4px)}
+  #camBar button.armed{background:#1d6b3a}
+  body.camFull #camBar{flex-wrap:wrap}
+  #camBar .cbWide{order:-1;flex:1 1 45%;font-size:13.5px}
+  #camBar #cbStop{background:#d62839;border:0;flex:1.3}
+  body.camFull #camRadar{display:block;position:fixed;right:10px;bottom:calc(132px + env(safe-area-inset-bottom));z-index:8001;width:96px;height:96px;border-radius:50%;background:#0006;pointer-events:none}
+  body.camFull.partner #camHud .hL,body.camFull.partner #camHud .hBars{display:none}
+  /* mode Trance */
+  .trPhrase{font:800 19px/1.3 system-ui;text-align:center;padding:12px 10px;border-radius:14px;background:#1c1430;border:1px solid #ffffff14;min-height:52px;display:flex;align-items:center;justify-content:center}
+  .trPhrase.ok{background:#12351f;border-color:#2fbf71}.trPhrase.ko{background:#3a1218;border-color:#ff4d6d}
+  .trHeard{margin:8px 2px;font-size:14px;color:#cfc8e8;display:flex;gap:8px;align-items:center;min-height:22px}
+  #trMic{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:#ffffff14;transition:box-shadow .1s}
+  #trMic.on{background:#ff3d9a}
+  .trGroupsRow{flex-direction:column;align-items:stretch!important;gap:8px}
+  .trGroups{display:flex;flex-wrap:wrap;gap:8px}
+  .trGroups button{height:36px;padding:0 12px;border-radius:18px;font-size:13.5px;font-weight:700;background:#ffffff10;border:1px solid #ffffff22;color:#ddd}
+  .trGroups button.sel{background:#ff3d9a;border-color:#ff3d9a;color:#fff}
+  .trGroups button small{opacity:.7;font-weight:600;margin-left:4px}
+  .trGroups button.edit{background:transparent;border-style:dashed}
+  /* éditeur de lexiques */
+  #lexEd{position:fixed;inset:0;z-index:9700;background:#000b;display:flex;align-items:flex-end;justify-content:center}
+  #lexEd.hidden{display:none}
+  .leBox{width:100%;max-width:620px;height:88vh;display:flex;flex-direction:column;background:var(--card,#16161d);border-radius:20px 20px 0 0;border:1px solid #ffffff14;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .leHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .leHead button{width:38px;height:38px;padding:0;border-radius:50%}
+  .leTabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;flex:none;scrollbar-width:none}
+  .leTabs button{flex:none;height:34px;padding:0 11px;border-radius:17px;font-size:13px;font-weight:700;background:#ffffff10;border:1px solid #ffffff22;color:#ddd;white-space:nowrap}
+  .leTabs button.cur{background:#ff3d9a;border-color:#ff3d9a;color:#fff}
+  .leTabs button.use::after{content:" ✓"}
+  .leMeta{display:flex;gap:8px;align-items:center;flex:none}
+  .leMeta input[type=text]{flex:1;min-width:0;height:40px}
+  .leUse{display:flex;gap:6px;align-items:center;font-size:13.5px;white-space:nowrap}
+  .leInfo{font-size:12.5px;color:#aaa;margin:6px 2px;flex:none}
+  .leList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 0}
+  .leRow{display:flex;gap:6px;align-items:center}
+  .leRow span.n{width:24px;text-align:right;font-size:12px;color:#888;flex:none}
+  .leRow input{flex:1;min-width:0;height:38px;font-size:14.5px}
+  .leRow button{width:38px;height:38px;padding:0;flex:none}
+  .lePv{margin:-3px 0 2px 30px;font-size:12px;color:#c9a0ff}
+  .leAdd{display:flex;gap:6px;margin-top:8px;flex:none}
+  .leAdd textarea{flex:1;min-height:42px;max-height:120px;resize:vertical;font:inherit;font-size:14.5px;background:#0b0b10;color:#fff;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px}
+  .leAdd button{width:48px}
+  .leFoot{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;flex:none}
+  .leFoot button{flex:1;height:38px;font-size:13px}
+  .leFoot button.hidden{display:none}
+  #fsTr{position:absolute;left:4%;right:4%;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;color:#fff}
+  #fsTr .p{display:inline-block;font:900 clamp(22px,6.5vw,46px)/1.25 system-ui;padding:14px 20px;border-radius:18px;background:#000a;text-shadow:0 0 18px #ff4d8d}
+  #fsTr .p.ok{box-shadow:0 0 0 4px #2fbf71,0 0 40px #2fbf71}#fsTr .p.ko{box-shadow:0 0 0 4px #ff2e4d,0 0 40px #ff2e4d}
+  #fsTr .h{margin-top:12px;font:700 17px system-ui;text-shadow:0 0 6px #000}
+  #fsTr .m{display:inline-block;margin-top:10px;width:54px;height:54px;line-height:54px;border-radius:50%;background:#ff3d9a;font-size:26px;transition:box-shadow .1s}
+</style>
+</head>
+<body>
+<div class="top">
+  <header>
+    <button id="menuBtn" class="icon" title="Menu (arrête tout)">☰</button>
+    <h1>Eye Contact</h1>
+    <span id="connState" class="pill">déconnecté</span>
+  </header>
+  <div class="dock">
+    <div class="banner" id="banner" style="font-size:16px">📷 Démarre la caméra</div>
+    <div class="stat"><span>Écart du regard</span><div class="meter" id="devMeter"><div id="devBar" class="accC"></div></div><span id="devVal">—</span></div>
+    <div class="stat" data-need="vib"><span>Vibration</span><div class="meter"><div id="vibBar" class="vibC"></div></div><span id="vibVal">0</span></div>
+    <div class="stat" data-need="stim"><span>Shock</span><div class="meter"><div id="stimBar" class="stimC"></div></div><span id="stimVal">0</span></div>
+    <div class="chips"><span>D'affilée <b id="streakT">0.0</b> s</span><span>Record <b id="bestT">0</b> s</span><span>Cumul <b id="totT">0</b> s</span><span>Détournés <b id="breakN">0</b></span><span data-need="stim">Shocks <b id="shockN">0</b></span><span>Session <b id="sessT">0:00</b></span></div>
+    <div id="gDock" class="hidden"></div>
+  </div>
+</div>
+
+<main>
+  <details class="card" id="secGame" open></details>
+  <details class="card" id="conn"></details>
+
+  <details class="card" id="secTrance" data-cfg-title="🌀 Trance" open>
+    <summary>🗣️ Mode de jeu</summary>
+    <div class="body">
+      <label class="f keep"><span>Mode</span><select id="gMode"><option value="gaze">👁️ Regard soutenu</option><option value="trance">🌀 Trance : répète après moi</option></select></label>
+      <div id="trBox" class="hidden">
+        <div class="trPhrase" id="trPhrase">Arme la séance : une voix va te dicter des phrases.</div>
+        <div class="trHeard"><span id="trMic">🎤</span><span id="trHeard"></span></div>
+        <div class="chips"><span>Phrase <b id="trN">0</b><b id="trTot"></b></span><span id="trTimeC" class="hidden">Temps <b id="trTime">0:00</b></span><span>Réussies <b id="trOk">0</b></span><span>Ratées <b id="trKo">0</b></span><span>Série <b id="trStreak">0</b></span></div>
+        <div class="row"><button id="trFs">🌀 Plein écran</button><button id="trSkip">⏭️ Phrase suivante</button></div>
+      </div>
+      <label class="f"><span>Trance : fin de la séance</span><select id="trEnd"><option value="count">après un nombre de phrases</option><option value="time">après une durée</option><option value="none">sans fin</option></select></label>
+      <label class="f" id="trCountRow"><span>Trance : nombre de phrases</span><input id="trCount" type="number" min="1" max="200" value="10"></label>
+      <label class="f" id="trMinRow"><span>Trance : durée (min)</span><input id="trMin" type="number" min="1" max="120" value="10"></label>
+      <label class="f"><span>Trance : fond sonore calme</span><input id="trAmb" type="checkbox" checked></label>
+      <label class="f"><span>Trance : volume du fond sonore (%)</span><input id="trAmbVol" type="range" min="5" max="100" value="35"></label>
+      <label class="f"><span>Trance : murmurer les mots de la phrase en écho</span><input id="trWhisper" type="checkbox" checked></label>
+      <label class="f"><span>Trance : volume des murmures (%)</span><input id="trWhVol" type="range" min="3" max="60" value="14"></label>
+      <label class="f"><span>Trance : exigence de la répétition (%)</span><input id="trReq" type="number" min="40" max="100" value="75"></label>
+      <label class="f"><span>Trance : temps pour répéter (s, 0 = automatique selon la phrase)</span><input id="trListen" type="number" min="0" max="40" step="1" value="0"></label>
+      <label class="f"><span>Trance : pause entre deux phrases (s)</span><input id="trGap" type="number" min="0" max="30" step="0.5" value="2"></label>
+      <label class="f"><span>Trance : débit de la voix (%)</span><input id="trRate" type="range" min="60" max="130" value="90"></label>
+      <label class="f"><span>Trance : afficher la phrase à l'écran</span><input id="trShow" type="checkbox" checked></label>
+      <label class="f"><span>Trance : shock si le regard se détourne (quand la caméra est démarrée)</span><input id="trGaze" type="checkbox" checked></label>
+      <label class="f" data-need="vib"><span>Trance : vibration de récompense (%)</span><input id="trVib" type="number" min="0" max="100" value="40"></label>
+      <label class="f" data-need="vib"><span>Trance : + par réussite d'affilée (%)</span><input id="trVibStep" type="number" min="0" max="30" value="8"></label>
+      <label class="f" data-need="vib"><span>Trance : durée de la récompense (s)</span><input id="trVibS" type="number" min="1" max="30" step="0.5" value="3"></label>
+      <div class="f trGroupsRow toCfg"><span>Trance : lexiques utilisés</span><div id="trGroups" class="trGroups"></div><input id="trGrp" type="hidden" value="bdsm"></div>
+      <label class="f hidden"><span>Mon lexique</span><textarea id="trLex"></textarea><small id="trLexInfo"></small></label>
+      <label class="f"><span>Trance : consulter et modifier les lexiques</span><button id="trLexEdit" type="button">📚 Ouvrir</button></label>
+      <p class="muted"><b>Trance</b> : le plein écran (spirale, mots, tes images ou vidéos) tourne pendant qu'une voix te dicte une phrase. Répète-la à voix haute dès le bip : phrase bien répétée → vibration (plus forte à chaque réussite d'affilée), phrase ratée, inaudible ou oubliée → shock. Le Maître peut écrire son propre lexique ou te dicter une phrase depuis sa télécommande. La reconnaissance vocale utilise le moteur du téléphone (Google) ; sur PC, Chrome ou Edge.</p>
+    </div>
+  </details>
+
+  <details class="card" id="secDetect" data-cfg-title="👁️ Regard &amp; caméra" open>
+    <summary>👁️ Regard (suivi de l'iris) <small id="calSum"></small></summary>
+    <div class="body">
+      <div class="row">
+        <select id="facing"><option value="user" selected>Caméra avant</option><option value="environment">Caméra arrière</option></select>
+        <select id="camRes"><option value="hd" selected>HD (iris plus précis)</option><option value="sd">Standard (plus fluide)</option></select>
+        <button id="camBtn" class="primary">Démarrer la caméra</button>
+      </div>
+      <div class="camWrap"><video id="video" autoplay playsinline muted></video><canvas id="faceOv"></canvas></div>
+      <div class="row"><button id="camViewBtn">📷 Vue caméra plein écran</button></div>
+      <label class="f"><span>Vue caméra plein écran au démarrage de la caméra</span><input id="camAuto" type="checkbox" checked></label>
+      <div id="calBox" class="hidden"></div>
+      <div class="radarRow"><canvas id="radar" width="140" height="140"></canvas>
+        <p class="muted" id="radarInfo" style="margin:0">Le point montre où se dirige le regard par rapport à la cible ; le cercle, la tolérance.</p></div>
+      <div class="row"><button id="calBtn">🎯 1. Calibrer la cible (3 s)</button><button id="calHeadBtn">🔄 2. Compensation de la tête (8 s)</button></div>
+      <p class="muted" id="aiInfo">Chargement de l'IA…</p>
+      <label class="f"><span>Tolérance du regard (%, 100 % = 20°) <small class="muted" id="tolDeg"></small></span><input id="tol" type="number" min="5" max="90" value="20"></label>
+      <label class="f"><span>Regard détourné toléré (ms)</span><input id="grace" type="number" min="100" max="5000" step="50" value="600"></label>
+      <label class="f"><span>Clignement toléré (ms)</span><input id="blinkMs" type="number" min="100" max="1500" step="50" value="400"></label>
+      <label class="f"><span>Visage introuvable = regard détourné</span><input id="lostIsBreak" type="checkbox" checked></label>
+      <label class="f"><span>Lissage (anti-tremblement)</span><input id="smooth" type="range" min="0" max="90" value="40"></label>
+      <p class="muted">Le centre de chaque iris est localisé entre les coins de l'œil, puis combiné à l'orientation de la tête. <b>1.</b> Pose le téléphone à hauteur des yeux et fixe l'objectif de la caméra (ou le point visé) pendant 3 s. <b>2.</b> Toujours en fixant l'objectif, tourne doucement la tête à gauche, à droite, en haut et en bas : l'app apprend à distinguer « la tête bouge mais les yeux restent sur la cible » d'un vrai regard détourné. Bonne lumière de face = meilleure précision. Tout est analysé sur l'appareil.</p>
+    </div>
+  </details>
+
+  <details class="card" id="secFs" open>
+    <summary>🌀 Plein écran de distraction</summary>
+    <div class="body">
+      <p class="muted">Pendant la séance, l'écran affiche un contenu fait pour attirer les yeux… mais il faut continuer à fixer l'objectif de la caméra. Le bord de l'écran devient rouge dès que le regard part.</p>
+      <div class="row"><button id="fsBtn" class="primary">🖥️ Ouvrir le plein écran</button></div>
+      <label class="f"><span>Contenu</span><select id="dMode"><option value="mix">🔀 Spirale + mes images / vidéos</option><option value="spiral">🌀 Spirale hypnotique</option><option value="photos">🖼️ Mes images / vidéos</option></select></label>
+      <label class="f"><span>Vitesse (%)</span><input id="dSpeed" type="range" min="20" max="300" value="100"></label>
+      <label class="f"><span>S'intensifie avec le regard tenu</span><input id="dEsc" type="checkbox" checked></label>
+      <label class="f"><span>Spirale + images : changer toutes les (s)</span><input id="dSwitch" type="number" min="3" max="600" value="20"></label>
+      <label class="f"><span>Images : changer toutes les (s)</span><input id="dSlide" type="number" min="1" max="600" value="6"></label>
+      <label class="f"><span>Son des vidéos</span><input id="dSound" type="checkbox"></label>
+      <input id="galIn" type="file" accept="image/*,video/*" multiple class="hidden">
+      <div class="row"><button id="galAdd">➕ Ajouter images / vidéos</button><button id="galClear">🗑️ Vider</button></div>
+      <p class="muted" id="galInfo">Galerie : —</p>
+      <label class="f"><span>Position de l'objectif à fixer</span><select id="dCam"><option value="tc">En haut, au centre</option><option value="tl">En haut, à gauche</option><option value="tr">En haut, à droite</option><option value="lc">À gauche (paysage)</option><option value="rc">À droite (paysage)</option><option value="none">Ne pas afficher de repère</option></select></label>
+      <label class="f"><span>Bord coloré selon le regard</span><input id="dStatus" type="checkbox" checked></label>
+      <label class="f"><span>Afficher le viseur du regard</span><input id="dRadar" type="checkbox"></label>
+      <label class="f"><span>Luminosité maximale (éclaire le visage)</span><input id="dBright" type="checkbox" checked></label>
+      <label class="f"><span>Ouvrir automatiquement en armant</span><input id="dAuto" type="checkbox" checked></label>
+      <p class="muted">⚠ La spirale est animée : évite-les en cas de sensibilité aux images clignotantes. En plein écran, <b>ARRÊT</b> reste toujours visible ; « Quitter » se maintient 1 s.</p>
+    </div>
+  </details>
+
+  <details class="card" id="secVib" data-need="vib">
+    <summary>〰️ Regard soutenu → vibration</summary>
+    <div class="body">
+      <label class="f"><span>Vibration de départ (%)</span><input id="vibBase" type="number" min="0" max="100" value="20"></label>
+      <label class="f"><span>+ par seconde de regard tenu (%)</span><input id="vibRamp" type="number" min="0" max="50" value="2"></label>
+      <label class="f"><span>Vibration maximale (%)</span><input id="vibTop" type="number" min="0" max="100" value="80"></label>
+    </div>
+  </details>
+
+  <details class="card" id="secStim" data-need="stim">
+    <summary>⚡ Shock (regard détourné, phrase ratée)</summary>
+    <div class="body">
+      <label class="f"><span>Intensité du shock (%)</span><input id="stimLvl" type="number" min="0" max="100" value="15"></label>
+      <label class="f"><span>Durée du shock (ms)</span><input id="pulseMs" type="number" min="100" max="2000" step="50" value="400"></label>
+      <label class="f"><span>Tant que le regard est détourné : un shock toutes les (s)</span><input id="stimCd" type="number" min="1" max="60" step="0.5" value="2"></label>
+      <label class="f"><span>Escalade (+% par shock consécutif)</span><input id="stimEsc" type="number" min="0" max="20" value="2"></label>
+    </div>
+  </details>
+
+  <details class="card" id="secLimits">
+    <summary>🛡️ Limites & tests</summary>
+    <div class="body">
+      <label class="f" data-need="vib"><span>Plafond vibration (%)</span><input id="maxVib" type="number" min="0" max="100" value="100"></label>
+      <label class="f" data-need="stim"><span>Plafond shock (%)</span><input id="maxStim" type="number" min="0" max="100" value="30"></label>
+      <label class="f"><span>Arrêt auto après (min, 0 = jamais)</span><input id="sessionMax" type="number" min="0" max="240" value="20"></label>
+      <label class="f"><span>Sons</span><input id="sound" type="checkbox" checked></label>
+      <label class="f"><span>Annonces vocales</span><input id="voice" type="checkbox" checked></label>
+      <div class="row"><button id="testVib" data-need="vib">Test vibration 2 s</button><button id="testStim" data-need="stim">Test shock</button></div>
+      <div class="row"><button id="saveCfg">Sauvegarder</button><button id="resetCfg">Par défaut</button></div>
+    </div>
+  </details>
+
+  <details class="card" id="secLog">
+    <summary>📋 Journal</summary>
+    <div class="body"><div id="log"></div></div>
+  </details>
+</main>
+<div id="lexEd" class="hidden">
+  <div class="leBox">
+    <div class="leHead"><b>📚 Lexiques</b><button id="leClose" type="button">✕</button></div>
+    <div class="leTabs" id="leTabs"></div>
+    <div class="leMeta">
+      <input id="leName" type="text" maxlength="40" placeholder="Nom du lexique">
+      <label class="leUse"><input id="leUse" type="checkbox"> utilisé</label>
+    </div>
+    <div class="leInfo" id="leInfo"></div>
+    <div class="leList" id="leList"></div>
+    <div class="leAdd"><textarea id="leNew" rows="1" placeholder="Nouvelle phrase (plusieurs : une par ligne)"></textarea><button id="leAddBtn" type="button" class="primary">➕</button></div>
+    <div class="leFoot"><button id="leReset" type="button">↺ Rétablir l'original</button><button id="leDel" type="button">🗑️ Supprimer ce lexique</button><button id="leClear" type="button">🧹 Tout effacer</button></div>
+  </div>
+</div>
+
+<div id="camHud"><div class="hS" id="hS"></div><div class="hL" id="hL"></div>
+  <div class="hBars"><div><i id="hVib" style="background:var(--vib,#c77dff)"></i></div><div><i id="hStim" style="background:#ff4d6d"></i></div></div></div>
+<canvas id="camRadar" width="96" height="96"></canvas>
+<div id="camBar"><button id="cbArm">Armer</button><button id="cbCal" class="cbWide">🎯 Calibrer la cible</button><button id="cbHead" class="cbWide">🔄 Compenser la tête</button><button id="cbFs">🌀</button><button id="cbExit">⤡</button><button id="cbStop">ARRÊT</button></div>
+
+<div id="fs" class="hidden">
+  <img id="fsImg" class="hidden" alt=""><video id="fsVid" class="hidden" playsinline loop></video>
+  <canvas id="fsCv"></canvas>
+  <div id="fsFrame"></div>
+  <div id="fsTarget"></div>
+  <canvas id="fsRadar" width="90" height="90" class="hidden"></canvas>
+  <div id="fsTr" class="hidden"><div class="p" id="fsTrP"></div><div class="h" id="fsTrH"></div><div class="m hidden" id="fsTrM">🎤</div></div>
+  <div id="fsHud"></div>
+  <div id="fsBtns"><button id="fsStop">ARRÊT</button><button id="fsExit"><i></i>⤡ Quitter (maintenir)</button></div>
+</div>
+
+<nav class="actions">
+  <button id="arm">Armer</button>
+  <button id="estop">ARRÊT</button>
+</nav>
+
+<script src="common.js"></script>
+<script src="outdoor.js"></script>
+<script src="partner.js"></script>
+<script src="livecam.js"></script>
+<script src="game.js"></script>
+<script src="face.js"></script>
+<script>
+"use strict";
+/* ---------------- Caméra et IA ---------------- */
+let stream = null, newFrame = true;
+async function camToggle(){
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; $("video").srcObject = null; $("camBtn").textContent = "Démarrer la caméra"; camView(false); return; }
+  const hd = $("camRes").value === "hd";
+  try {
+    stream = await openCamera($("video"), $("facing").value, hd ? 1280 : 640, hd ? 720 : 480);
+    $("camBtn").textContent = "Arrêter la caméra";
+    if ($("camAuto").checked) camView(true);
+    const st = stream.getVideoTracks()[0].getSettings(); log(`Caméra démarrée (${st.width || "?"}×${st.height || "?"}).`);
+  } catch (e) { log("Caméra : " + e.message); }
+}
+$("camBtn").onclick = camToggle;
+$("facing").onchange = $("camRes").onchange = async () => { if (stream) { await camToggle(); await camToggle(); } };
+// n'analyse que les nouvelles images de la caméra
+(function vfc(){ const v = $("video"); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => { newFrame = true; vfc(); }); })();
+const HAS_VFC = !!$("video").requestVideoFrameCallback;
+FaceAI.load().then(ok => { $("aiInfo").textContent = ok ? "IA visage + iris prête." : "⚠ IA visage indisponible dans cette version (" + FaceAI.err + ")."; log($("aiInfo").textContent); });
+
+/* ---------------- Suivi de l'iris ----------------
+ * Pour chaque œil : centre de l'iris (5 points) exprimé dans le repère de l'œil
+ * (axe coin → coin, unité = largeur de l'œil), donc insensible à la distance,
+ * à l'inclinaison de la tête et au zoom. Les deux yeux sont pondérés par leur
+ * largeur apparente (l'œil le plus visible compte plus).
+ * Regard (degrés) = rotation de la tête + gain × décalage de l'iris ; le gain
+ * est appris à la « compensation de la tête » (sinon valeur moyenne). */
+const IRIS = [[468, 469, 470, 471, 472], [473, 474, 475, 476, 477]], EYEC = [[33, 133], [362, 263]];
+const DEG100 = 20, KDEF = 130;
+function irisFeat(f, W, H){
+  const P = f.pts; if (!P || P.length < 478) return null;
+  const px = i => ({ x: P[i].x * W, y: P[i].y * H });
+  const eyes = EYEC.map(([a, b]) => { const A = px(a), B = px(b); return { A, B, m: { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 } }; });
+  let sx = 0, sy = 0, sw = 0, n = 0;
+  for (const ring of IRIS) {
+    const c = { x: 0, y: 0 }; for (const i of ring) { const q = px(i); c.x += q.x / ring.length; c.y += q.y / ring.length; }
+    const e = eyes.reduce((u, v) => Math.hypot(c.x - u.m.x, c.y - u.m.y) <= Math.hypot(c.x - v.m.x, c.y - v.m.y) ? u : v);
+    const w = Math.hypot(e.B.x - e.A.x, e.B.y - e.A.y); if (w < 6) continue;
+    const ux = (e.B.x - e.A.x) / w, uy = (e.B.y - e.A.y) / w, dx = c.x - e.m.x, dy = c.y - e.m.y;
+    sx += (dx * ux + dy * uy); sy += (-dx * uy + dy * ux); sw += w; n++;
+  }
+  if (!n) return null;
+  const h = f.head || { yaw: 0, pitch: 0 };
+  return { ex: sx / sw, ey: sy / sw, yaw: h.yaw, pitch: h.pitch, eyePx: sw / n };
+}
+/* filtre « One Euro » : lisse fort à l'arrêt, suit vite les vrais mouvements */
+class Euro {
+  constructor(beta){ this.beta = beta; this.x = null; this.dx = 0; this.t = 0; }
+  static a(c, dt){ const r = 2 * Math.PI * c * dt; return r / (1 + r); }
+  f(x, t, minCut){
+    if (this.x == null || t - this.t > 600) { this.x = x; this.dx = 0; this.t = t; return x; }
+    const dt = Math.max(0.005, (t - this.t) / 1000); this.t = t;
+    this.dx += Euro.a(1, dt) * ((x - this.x) / dt - this.dx);
+    this.x += Euro.a(minCut + this.beta * Math.abs(this.dx), dt) * (x - this.x); return this.x;
+  }
+}
+const EF = { ex: new Euro(6), ey: new Euro(6), yaw: new Euro(0.05), pitch: new Euro(0.05) };
+function filtFeat(g, t){
+  const mc = 0.4 + (90 - num("smooth")) / 90 * 4.6;   // 0,4 Hz (très lissé) … 5 Hz (brut)
+  return { ex: EF.ex.f(g.ex, t, mc), ey: EF.ey.f(g.ey, t, mc), yaw: EF.yaw.f(g.yaw, t, mc), pitch: EF.pitch.f(g.pitch, t, mc), eyePx: g.eyePx };
+}
+let cal = null;            // { v:2, ex0, ey0, yaw0, pitch0, kx?, ky?, noise }
+let face = null, faceT = 0, feat = null, faceSeen = false, closed = false, dev = 100, devDeg = 99, parts = null, gaze = null;
+function measure(g){
+  const c = cal || { ex0: 0, ey0: 0, yaw0: 0, pitch0: 0 };
+  const dx = g.ex - c.ex0, dy = g.ey - c.ey0, dyaw = g.yaw - c.yaw0, dp = g.pitch - c.pitch0;
+  // axe compensé : la tête et les yeux s'annulent quand on fixe la cible en bougeant la tête
+  const ax = c.kx ? dyaw + c.kx * dx : (Math.abs(KDEF * dx) >= Math.abs(dyaw) * 0.67 ? KDEF * dx : dyaw * 0.67);
+  const ay = c.ky ? dp + c.ky * dy : (Math.abs(KDEF * dy) >= Math.abs(dp) * 0.67 ? KDEF * dy : dp * 0.67);
+  gaze = { x: ax, y: ay };
+  parts = { eye: Math.hypot(KDEF * dx, KDEF * dy), head: Math.hypot(dyaw, dp) };
+  devDeg = Math.hypot(ax, ay);
+  return clamp(devDeg / DEG100 * 100, 0, 100);
+}
+
+/* ---------------- Calibration ---------------- */
+let calRun = null;
+function startCal(phase){
+  if (!stream || FaceAI.state !== "ready") return log("Démarre d'abord la caméra (et attends l'IA).");
+  if (phase === "head" && !cal) return log("Fais d'abord l'étape 1 (calibrer la cible).");
+  calRun = { phase, until: Date.now() + (phase === "head" ? 8000 : 3000), s: [] };
+  $("calBox").classList.remove("hidden");
+  Speak.say(phase === "head" ? "Garde les yeux sur l'objectif, et tourne doucement la tête à gauche, à droite, en haut, en bas" : "Fixe l'objectif de la caméra");
+}
+$("calBtn").onclick = () => startCal("center");
+$("calHeadBtn").onclick = () => startCal("head");
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+function fitK(h, e){            // gain tel que h + k·e reste constant
+  const mh = mean(h), me = mean(e); let c = 0, ve = 0, vh = 0;
+  for (let i = 0; i < h.length; i++) { c += (h[i] - mh) * (e[i] - me); ve += (e[i] - me) ** 2; vh += (h[i] - mh) ** 2; }
+  if (sd(h) < 4 || ve <= 0) return { ok: false, why: "pas assez de mouvement de la tête" };
+  const r = c / Math.sqrt(ve * vh), k = -c / ve;
+  if (Math.abs(r) < 0.5 || Math.abs(k) < 30 || Math.abs(k) > 500) return { ok: false, why: "les yeux ont quitté la cible" };
+  return { ok: true, k, r };
+}
+function calStep(){
+  if (!calRun) return;
+  const left = Math.ceil((calRun.until - Date.now()) / 1000);
+  $("calBox").textContent = calRun.phase === "head" ? `🔄 Yeux sur l'objectif, tourne doucement la tête… ${left}` : `🎯 Fixe l'objectif de la caméra… ${left}`;
+  if (feat && Date.now() - faceT < 200) calRun.s.push({ ...feat });
+  if (Date.now() < calRun.until) return;
+  const S = calRun.s, ph = calRun.phase; calRun = null; $("calBox").classList.add("hidden");
+  if (S.length < 10) return log("⚠ Visage ou iris pas assez visibles pendant la calibration : recommence avec plus de lumière.");
+  if (ph === "center") {
+    const old = cal && cal.v === 2 ? cal : {};
+    cal = { v: 2, ex0: mean(S.map(f => f.ex)), ey0: mean(S.map(f => f.ey)), yaw0: mean(S.map(f => f.yaw)), pitch0: mean(S.map(f => f.pitch)),
+      kx: old.kx || 0, ky: old.ky || 0, noise: KDEF * Math.hypot(sd(S.map(f => f.ex)), sd(S.map(f => f.ey))), at: new Date().toISOString() };
+    log(`✅ Cible calibrée · stabilité mesurée ±${cal.noise.toFixed(1)}°` + (cal.noise > 3 ? " (instable : améliore la lumière ou rapproche-toi)" : ""));
+    Speak.say("Cible calibrée");
+  } else {
+    const fx = fitK(S.map(f => f.yaw), S.map(f => f.ex)), fy = fitK(S.map(f => f.pitch), S.map(f => f.ey));
+    if (fx.ok) cal.kx = fx.k; if (fy.ok) cal.ky = fy.k;
+    log(`🔄 Compensation de la tête : gauche/droite ${fx.ok ? "✓" : "✗ (" + fx.why + ")"} · haut/bas ${fy.ok ? "✓" : "✗ (" + fy.why + ")"}`);
+    Speak.say(fx.ok || fy.ok ? "Compensation enregistrée" : "Recommence en tournant un peu plus la tête");
+  }
+  store.set("eyesCal", cal); beep(1100, 200, 2);
+}
+
+/* ---------------- Séance ---------------- */
+let contact = false, breakSince = 0, closedSince = 0, streak = 0, best = 0, tot = 0, breaks = 0;
+let armedAt = 0, curVib = 0, curStim = 0, shockN = 0, consec = 0, lastShock = 0, shockTimer = null;
+let looking = false, broken = false, unknown = true;
+const P_ = () => Game.run ? Game.run.p : null;
+const tolV = () => P_() ? P_().tol : num("tol");
+const graceV = () => P_() ? P_().grace : num("grace");
+
+function setArmed(on){
+  App.armed = on; keepAwake(on);
+  $("arm").classList.toggle("armed", on); $("arm").textContent = on ? "ARMÉ" : "Armer";
+  if (on) {
+    armedAt = Date.now(); streak = 0; best = 0; tot = 0; breaks = 0; shockN = 0; consec = 0; lastShock = 0; breakSince = 0;
+    if (!cal) log("ℹ️ Pas de calibration : le regard droit vers la caméra sert de référence (moins précis).");
+    if (isTrance()) {
+      log("Séance armée · mode Trance (la carrière ne compte que le mode Regard).");
+      if ($("dAuto").checked && !FS.on) fsOpen();
+      Trance.start();
+    } else {
+      log("Séance armée."); Game.start(); Speak.say("Regarde-moi. Ne détourne pas les yeux");
+      if ($("dAuto").checked && !FS.on) fsOpen();
+    }
+  } else {
+    Trance.stop();
+    Sched.cancel(shockTimer); curStim = 0; curVib = 0; sendLevel("vib", 0, true); sendLevel("stim", 0, true);
+    Game.end();
+  }
+}
+function emergencyStop(){ setArmed(false); if (App.bp.connected) App.bp.stopAll().catch(() => {}); if (FS.on) fsClose(); log("⛔ ARRÊT D'URGENCE"); }
+function fireShock(why){
+  const lvl = num("stimLvl") + consec * num("stimEsc"), dur = clamp(num("pulseMs"), 100, 2000);
+  curStim = sendLevel("stim", lvl, true); shockN++; consec++; lastShock = Date.now();
+  log(`⚡ Shock ${Math.round(curStim)} % — ${why}`);
+  Sched.cancel(shockTimer); shockTimer = Sched.after(dur, () => { curStim = sendLevel("stim", 0, true); });
+}
+
+let lastTick = performance.now();
+function tick(){
+  const now = performance.now(), dt = Math.min(0.5, (now - lastTick) / 1000); lastTick = now;
+  const t = Date.now();
+  if (stream && (newFrame || !HAS_VFC)) {
+    newFrame = false;
+    face = FaceAI.detect($("video"));
+    const v = $("video"), g = face ? irisFeat(face, v.videoWidth, v.videoHeight) : null;
+    if (g) { feat = filtFeat(g, now); faceT = t; } else if (!face) feat = null;
+  } else if (!stream) { face = null; feat = null; }
+  if (t - faceT > 500) { feat = null; }
+  faceSeen = !!feat;
+  calStep();
+  if (feat) {
+    dev = measure(feat);
+    const bl = ((face.bs.eyeBlinkLeft || 0) + (face.bs.eyeBlinkRight || 0)) / 2;
+    if (bl > 0.55) { if (!closedSince) closedSince = t; } else closedSince = 0;
+  } else closedSince = 0;
+  closed = !!closedSince && t - closedSince > num("blinkMs");
+  unknown = !stream || FaceAI.state !== "ready";
+  looking = faceSeen && !closed && dev < tolV();
+  const lost = !unknown && (looking ? false : faceSeen || $("lostIsBreak").checked);
+  if (!lost) breakSince = 0; else if (!breakSince) breakSince = t;
+  broken = !!breakSince && t - breakSince >= graceV();
+  const wasContact = contact; contact = !unknown && !broken && (looking || !!breakSince);
+  if (App.armed && !App.suspended) {
+    const tr = isTrance(), gz = !tr || $("trGaze").checked;   // Trance : le regard ne compte que si on l'a demandé
+    if (gz) {
+      if (contact && looking) { streak += dt; tot += dt; if (streak > best) best = streak; if (!tr) Game.xp(dt); }
+      if (wasContact && broken) { breaks++; streak = 0; log("👀 Regard détourné" + (closed ? " (yeux fermés)" : "") + "."); if (!tr) Speak.say(closed ? "Ouvre les yeux" : "Regarde-moi", "break", 3000); }
+      if (!tr && !broken) consec = 0;
+      if (!tr && Game.run) { Game.progress(tot); if (Game.run) Game.progress(best, "streak"); }
+      if (!tr) curVib = sendLevel("vib", contact ? Math.min(num("vibTop"), num("vibBase") + num("vibRamp") * streak) : 0);
+      if (Equip.stim && broken && curStim === 0 && t - lastShock >= num("stimCd") * 1000) fireShock(closed ? "yeux fermés" : "regard détourné");
+    }
+    const maxMin = num("sessionMax");
+    if (maxMin > 0 && t - armedAt > maxMin * 60000) { log("Durée max atteinte."); emergencyStop(); }
+  }
+  draw();
+}
+
+/* ---------------- Affichage ---------------- */
+const ov = $("faceOv"), octx = ov.getContext("2d");
+function drawRadar(cv){
+  const c = cv.getContext("2d"), S = cv.width, R = S / 2 - 4, k = R / DEG100;
+  c.clearRect(0, 0, S, S);
+  c.strokeStyle = "#ffffff22"; c.lineWidth = 1;
+  c.beginPath(); c.arc(S / 2, S / 2, R, 0, 7); c.moveTo(4, S / 2); c.lineTo(S - 4, S / 2); c.moveTo(S / 2, 4); c.lineTo(S / 2, S - 4); c.stroke();
+  c.strokeStyle = "#4cc9f0aa"; c.lineWidth = 2; c.beginPath(); c.arc(S / 2, S / 2, clamp(tolV(), 0, 100) / 100 * R, 0, 7); c.stroke();
+  if (faceSeen && gaze) {
+    const x = clamp(gaze.x * k, -R, R), y = clamp(gaze.y * k, -R, R);
+    c.fillStyle = looking ? "#4cc9f0" : "#ff6b6b"; c.beginPath(); c.arc(S / 2 + x, S / 2 + y, Math.max(4, S / 22), 0, 7); c.fill();
+  }
+}
+function stateText(){
+  return !stream ? "📷 Démarre la caméra" : unknown ? "⏳ IA visage…" : !faceSeen ? "❓ Visage / iris introuvables" : closed ? "😑 Yeux fermés !" : looking ? "👁️ Regard soutenu" : broken ? "⚠️ Regarde-moi !" : "👀 Reviens…";
+}
+function draw(){
+  const b = $("banner");
+  b.textContent = stateText();
+  b.classList.toggle("on", !!looking && !unknown);
+  $("devBar").style.width = (faceSeen ? dev : 100) + "%"; $("devVal").textContent = faceSeen ? `${Math.round(dev)} % · ${devDeg.toFixed(1)}°` : "—";
+  const m = $("devMeter"); let mk = m.querySelector(".mark"); if (!mk) { mk = document.createElement("div"); mk.className = "mark"; m.appendChild(mk); } mk.style.left = clamp(tolV(), 0, 100) + "%";
+  $("tolDeg").textContent = `≈ ${(tolV() / 100 * DEG100).toFixed(1)}°`;
+  $("vibBar").style.width = curVib + "%"; $("vibVal").textContent = curVib.toFixed(0);
+  $("stimBar").style.width = curStim + "%"; $("stimVal").textContent = curStim.toFixed(0);
+  $("streakT").textContent = streak.toFixed(1); $("bestT").textContent = Math.floor(best); $("totT").textContent = Math.floor(tot); $("breakN").textContent = breaks; $("shockN").textContent = shockN;
+  const s = App.armed ? Math.floor((Date.now() - armedAt) / 1000) : 0; $("sessT").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  $("calSum").textContent = !cal ? "non calibré" : (cal.kx || cal.ky) ? "calibré + tête" : "calibré";
+  Trance.draw();
+  camHud();
+  if (FS.on) { fsHud(); return; }
+  drawRadar($("radar"));
+  const v = $("video");
+  if (ov.width !== ov.clientWidth || ov.height !== ov.clientHeight) { ov.width = ov.clientWidth; ov.height = ov.clientHeight; }
+  octx.clearRect(0, 0, ov.width, ov.height);
+  if (face && v.videoWidth) {
+    // la vidéo est en « cover » : mêmes proportions pour le dessin
+    const W = ov.width, H = ov.height, sc = Math.max(W / v.videoWidth, H / v.videoHeight), ox = (W - v.videoWidth * sc) / 2, oy = (H - v.videoHeight * sc) / 2;
+    const X = p => ox + p.x * v.videoWidth * sc, Y = p => oy + p.y * v.videoHeight * sc, col = looking ? "#4cc9f0" : "#ff6b6b";
+    const EYES = [[33, 160, 158, 133, 153, 144], [362, 385, 387, 263, 373, 380]];
+    octx.strokeStyle = col; octx.lineWidth = 2;
+    for (const E of EYES) { octx.beginPath(); E.forEach((i, k) => { const p = face.pts[i]; k ? octx.lineTo(X(p), Y(p)) : octx.moveTo(X(p), Y(p)); }); octx.closePath(); octx.stroke(); }
+    if (face.pts.length > 477) for (const R of IRIS) {
+      const c = face.pts[R[0]], e = face.pts[R[1]], r = Math.hypot((e.x - c.x) * v.videoWidth, (e.y - c.y) * v.videoHeight) * sc;
+      octx.strokeStyle = col; octx.beginPath(); octx.arc(X(c), Y(c), Math.max(2, r), 0, 7); octx.stroke();
+      octx.fillStyle = col; octx.beginPath(); octx.arc(X(c), Y(c), 2, 0, 7); octx.fill();
+    }
+    if (parts) { octx.fillStyle = "#fff"; octx.font = "12px system-ui"; octx.fillText(`regard ${devDeg.toFixed(1)}° · iris ${parts.eye.toFixed(0)}° · tête ${parts.head.toFixed(0)}°` + (feat ? ` · œil ${Math.round(feat.eyePx)} px` : ""), 8, 16); }
+  }
+}
+
+/* ---------------- Vue caméra plein écran ----------------
+ * Partenaire connecté (télécommande) : caméra seule, monitoring minimal.
+ * Seul·e : caméra sur tout l'écran, monitoring discret en superposition transparente. */
+function camView(on){
+  document.body.classList.toggle("camFull", on);
+  $("camViewBtn").textContent = on ? "⤡ Quitter la vue caméra" : "📷 Vue caméra plein écran";
+  if (on) { window.scrollTo(0, 0); nativeCall("immersive", true, false); } else if (!FS.on) nativeCall("immersive", false, false);
+}
+$("camViewBtn").onclick = () => camView(!document.body.classList.contains("camFull"));
+$("cbExit").onclick = () => camView(false);
+$("cbStop").onclick = emergencyStop;
+$("cbArm").onclick = () => $("arm").click();
+$("cbCal").onclick = () => startCal("center");
+$("cbHead").onclick = () => startCal("head");
+$("cbFs").onclick = () => fsOpen();
+function camHud(){
+  if (!document.body.classList.contains("camFull")) return;
+  const partner = typeof Partner !== "undefined" && Partner.peerLive;
+  document.body.classList.toggle("partner", !!partner);
+  $("hS").textContent = (calRun ? $("calBox").textContent : stateText()) + (faceSeen ? ` · ${devDeg.toFixed(1)}°` : "");
+  $("hL").textContent = `Tolérance ${(tolV() / 100 * DEG100).toFixed(1)}° · d'affilée ${streak.toFixed(0)} s · record ${Math.floor(best)} s · cumul ${Math.floor(tot)} s · ${breaks} écart${breaks > 1 ? "s" : ""}` + (App.armed ? ` · ${$("sessT").textContent}` : " · non armé");
+  $("hVib").style.width = curVib + "%"; $("hStim").style.width = curStim + "%";
+  $("cbArm").textContent = App.armed ? "ARMÉ" : "Armer"; $("cbArm").classList.toggle("armed", App.armed);
+  drawRadar($("camRadar"));
+}
+
+/* ---------------- Galerie (images / vidéos du téléphone, gardées dans l'app) ---------------- */
+const Gal = {
+  db: null, items: [],
+  open(){ return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("bpEyes", 1); r.onupgradeneeded = () => r.result.createObjectStore("media", { autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async store(mode){ return (await this.open()).transaction("media", mode).objectStore("media"); },
+  async load(){
+    try {
+      const st = await this.store("readonly"), all = await new Promise((res, rej) => { const q = st.getAll(); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+      this.items.forEach(i => URL.revokeObjectURL(i.url));
+      this.items = all.map(x => ({ video: /^video/.test(x.type), url: URL.createObjectURL(x.blob) }));
+    } catch (e) { log("Galerie : " + e.message); }
+    this.info();
+  },
+  async add(files){
+    const st = await this.store("readwrite");
+    for (const f of files) if (/^(image|video)\//.test(f.type)) st.add({ type: f.type, blob: f, name: f.name });
+    await new Promise(r => { st.transaction.oncomplete = r; st.transaction.onerror = r; });
+    await this.load(); log(`🖼️ ${files.length} fichier(s) ajouté(s) à la galerie.`);
+  },
+  async clear(){ const st = await this.store("readwrite"); st.clear(); await new Promise(r => { st.transaction.oncomplete = r; }); await this.load(); },
+  info(){ const v = this.items.filter(i => i.video).length; $("galInfo").textContent = this.items.length ? `Galerie : ${this.items.length - v} image(s), ${v} vidéo(s) — stockées seulement dans l'app.` : "Galerie vide : ajoute des images ou vidéos de ton téléphone."; },
+};
+$("galAdd").onclick = () => $("galIn").click();
+$("galIn").onchange = e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) Gal.add(f); };
+$("galClear").onclick = async () => { if (await confirmDialog({ title: "Vider la galerie ?", html: "<p>Les images et vidéos ajoutées seront retirées de l'app (pas de ton téléphone).</p>", ok: "Vider" })) Gal.clear(); };
+Gal.load();
+
+/* ---------------- Plein écran de distraction ---------------- */
+const FS = { on: false, cur: null, curT: 0, mixI: 0, msg: null, slideI: -1, slideT: 0, ph: 0, last: 0 };
+const fcv = $("fsCv"), fctx = fcv.getContext("2d");
+function fsOpen(){
+  FS.on = true; $("fs").classList.remove("hidden");
+  if (!nativeCall("immersive", true, $("dBright").checked)) { try { document.documentElement.requestFullscreen().catch(() => {}); } catch {} }
+  FS.cur = null; FS.curT = 0; FS.last = performance.now(); fsPlace(); requestAnimationFrame(fsLoop);
+  Partner.send(true); log("🌀 Plein écran de distraction ouvert.");
+}
+function fsClose(){
+  FS.on = false; $("fs").classList.add("hidden"); $("fsVid").pause(); $("fsVid").removeAttribute("src");
+  if (document.body.classList.contains("camFull")) nativeCall("immersive", true, false);
+  else if (!nativeCall("immersive", false, false)) { try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} }
+  Partner.send(true);
+}
+$("fsBtn").onclick = () => FS.on ? fsClose() : fsOpen();
+$("fsStop").onclick = emergencyStop;
+(() => {   // « Quitter » : maintenir 1 s (évite une sortie par réflexe)
+  let t = null, t0 = 0; const b = $("fsExit"), bar = b.querySelector("i");
+  const end = () => { clearInterval(t); t = null; bar.style.width = "0"; };
+  b.onpointerdown = e => { e.preventDefault(); t0 = Date.now(); clearInterval(t); t = setInterval(() => { const p = (Date.now() - t0) / 1000; bar.style.width = Math.min(100, p * 100) + "%"; if (p >= 1) { end(); fsClose(); } }, 30); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = end;
+})();
+function fsPlace(){
+  const p = $("dCam").value, tg = $("fsTarget"); tg.classList.toggle("hidden", p === "none");
+  const pos = { tc: ["50%", "26px"], tl: ["26px", "26px"], tr: ["calc(100% - 26px)", "26px"], lc: ["26px", "50%"], rc: ["calc(100% - 26px)", "50%"] }[p] || ["50%", "26px"];
+  tg.style.left = pos[0]; tg.style.top = "calc(" + pos[1] + " + env(safe-area-inset-top))";
+}
+$("dCam").onchange = fsPlace;
+function fsHud(){
+  if (isTrance() && !($("trGaze").checked && stream)) {   // Trance sans contrôle du regard : ni cadre coloré, ni cible, ni viseur
+    $("fsFrame").style.boxShadow = Trance.state === "fb" ? `inset 0 0 0 6px ${Trance.ok ? "#2fbf71" : "#ff2e4d"}` : "none";
+    $("fsTarget").classList.add("hidden"); $("fsRadar").classList.add("hidden");
+    $("fsHud").textContent = App.armed ? `Phrase ${Trance.n}${Trance.tot() ? "/" + Trance.tot() : ""}${$("trEnd").value === "time" ? " · " + Math.floor(Trance.elapsed() / 60000) + "/" + num("trMin") + " min" : ""} · ✅ ${Trance.okN} · ❌ ${Trance.koN}` + (Trance.streak > 1 ? ` · série ${Trance.streak}` : "") : "non armé";
+    return;
+  }
+  $("fsTarget").classList.toggle("hidden", $("dCam").value === "none");
+  const fr = $("fsFrame"), col = unknown || !faceSeen ? "#ffb703" : looking ? "#4cc9f0" : broken ? "#ff2e4d" : "#ffb703";
+  fr.style.boxShadow = $("dStatus").checked ? `inset 0 0 0 6px ${col}, inset 0 0 40px ${col}` : "none";
+  $("fsHud").textContent = $("dStatus").checked ? `${stateText()}${App.armed ? " · " + streak.toFixed(0) + " s" : " · non armé"}` : "";
+  $("fsRadar").classList.toggle("hidden", !$("dRadar").checked); if ($("dRadar").checked) drawRadar($("fsRadar"));
+}
+function fsMode(now){
+  const m = $("dMode").value;
+  if (m !== "mix") return m === "photos" && !Gal.items.length ? "spiral" : m;
+  const list = ["spiral", ...(Gal.items.length ? ["photos"] : [])];
+  if (!FS.cur || now - FS.curT > num("dSwitch") * 1000) { FS.mixI = (FS.mixI + 1) % list.length; FS.curT = now; }
+  return list[FS.mixI % list.length];
+}
+function fsLoop(now){
+  if (!FS.on) return;
+  requestAnimationFrame(fsLoop);
+  const dt = Math.min(0.1, (now - FS.last) / 1000); FS.last = now;
+  const dpr = Math.min(1.5, devicePixelRatio || 1), W = Math.round(fcv.clientWidth * dpr), H = Math.round(fcv.clientHeight * dpr);
+  if (fcv.width !== W || fcv.height !== H) { fcv.width = W; fcv.height = H; }
+  const sp = num("dSpeed") / 100 * ($("dEsc").checked ? 1 + Math.min(2, streak / 60) : 1);
+  FS.ph += dt * sp;
+  const mode = fsMode(now);
+  if (mode !== FS.cur) { FS.cur = mode; FS.slideI = -1; FS.slideT = 0; $("fsImg").classList.add("hidden"); $("fsVid").classList.add("hidden"); $("fsVid").pause(); }
+  const c = fctx; c.clearRect(0, 0, W, H);
+  if (mode === "spiral") drawSpiral(c, W, H);
+  else if (mode === "photos") slides(now);
+  if (FS.msg && now < FS.msg.until) drawMsg(c, W, H, FS.msg.text, now);
+}
+function drawSpiral(c, W, H){
+  const cx = W / 2, cy = H / 2, R = Math.max(Math.hypot(cx, cy), Math.hypot(W - cx, cy), Math.hypot(cx, H - cy), Math.hypot(W - cx, H - cy)), t = FS.ph;
+  c.fillStyle = `hsl(${(t * 20) % 360},60%,6%)`; c.fillRect(0, 0, W, H);
+  c.save(); c.translate(cx, cy); c.rotate(t * 2.2); c.lineWidth = R / 14; c.lineCap = "round";
+  for (let arm = 0; arm < 2; arm++) {
+    c.strokeStyle = arm ? `hsl(${(t * 40 + 180) % 360},85%,60%)` : `hsl(${(t * 40) % 360},85%,60%)`;
+    c.beginPath();
+    for (let th = 0; th < 30; th += 0.08) { const r = th / 30 * R * 1.1, a = th + arm * Math.PI; th ? c.lineTo(r * Math.cos(a), r * Math.sin(a)) : c.moveTo(0, 0); }
+    c.stroke();
+  }
+  c.restore();
+  const p = 0.5 + 0.5 * Math.sin(t * 5); c.fillStyle = `rgba(255,255,255,${0.5 + 0.4 * p})`; c.beginPath(); c.arc(cx, cy, R * 0.03 * (1 + p), 0, 7); c.fill();
+}
+function drawMsg(c, W, H, text, now){
+  const S = Math.min(W, H), pulse = 1 + 0.03 * Math.sin(now / 300);
+  c.save(); c.translate(W / 2, H / 2); c.scale(pulse, pulse);
+  c.font = `900 ${Math.round(S * 0.09)}px system-ui`; c.textAlign = "center"; c.textBaseline = "middle";
+  c.fillStyle = "#000a"; const w = Math.min(W * 0.95, c.measureText(text).width + S * 0.1); c.fillRect(-w / 2, -S * 0.08, w, S * 0.16);
+  c.fillStyle = "#fff"; c.shadowColor = "#ff4d8d"; c.shadowBlur = 25; c.fillText(text, 0, 0, W * 0.9); c.restore();
+}
+function slides(now){
+  const N = Gal.items.length; if (!N) return;
+  if (FS.slideI < 0 || now - FS.slideT > num("dSlide") * 1000) {
+    FS.slideT = now; FS.slideI = N > 1 ? (FS.slideI + 1 + Math.floor(Math.random() * (N - 1))) % N : 0;
+    const it = Gal.items[FS.slideI], img = $("fsImg"), vid = $("fsVid");
+    if (it.video) { img.classList.add("hidden"); vid.muted = !$("dSound").checked || Trance.active; vid.src = it.url; vid.classList.remove("hidden"); vid.play().catch(() => {}); }
+    else { vid.pause(); vid.classList.add("hidden"); img.src = it.url; img.classList.remove("hidden"); }
+  }
+}
+function fsMessage(text){ text = String(text || "").slice(0, 60).trim(); if (!text) return; FS.msg = { text, until: performance.now() + 8000 }; log("💬 Message affiché : " + text); }
+
+/* ---------------- Mode Trance : répète après moi ----------------
+ * La voix dicte une phrase du lexique, puis on écoute : phrase bien répétée → vibration (plus forte en série),
+ * phrase ratée / inaudible / oubliée → shock. Une erreur technique du micro ne punit pas (la phrase est rejouée). */
+/* lexiques sélectionnables (plusieurs à la fois) ; « Mon lexique » = phrases écrites ici ou envoyées par le Maître */
+const TR_GROUPS = {
+  // {masculin|féminin} s'accorde avec « Je suis » du profil ; {M} = le Maître (son nom en jeu Maître / Sub)
+  bdsm: { n: "⛓️ BDSM", l: ["Je suis à vous", "J'appartiens à {M}", "J'obéis sans discuter", "Mon corps vous appartient", "Je me soumets à {M}",
+    "Je suis {votre soumis|votre soumise}", "Votre plaisir passe avant le mien", "Je ne jouirai que si {M} le permet", "Merci de me corriger",
+    "Je mérite ma punition", "Je garde les yeux sur vous", "Chaque ordre est un cadeau", "Je me rends, corps et esprit",
+    "Je suis là pour servir {M}", "Je demande la permission avant tout", "Plus je résiste, plus je cède", "Ma volonté est la vôtre",
+    "Je suis {prêt|prête} à vous obéir", "Ma place est aux pieds de {M}", "Encore, s'il vous plaît", "Je porte la marque de {M} avec fierté",
+    "Je suis le jouet de {M}"] },
+  hypno: { n: "🌀 Hypnose", l: ["Je me détends profondément", "Chaque mot m'enfonce plus loin", "Je laisse partir mes pensées", "Plus je répète, plus je m'abandonne",
+    "Ma tête est vide et calme", "J'écoute et j'obéis", "Je descends, encore et encore", "Je flotte dans la spirale", "La voix de {M} devient ma voix",
+    "Je respire, je lâche prise, j'obéis", "Je n'ai plus besoin de penser", "Chaque souffle me rend plus docile", "Je suis {détendu|détendue}, profondément",
+    "Les mots entrent et restent", "Je suis {captivé|captivée} par la spirale"] },
+  devot: { n: "🙇 Dévotion", l: ["Oui, {M}", "Merci, {M}", "J'appartiens entièrement à {M}", "Je pense à {M} sans cesse", "Servir {M} est ma joie",
+    "Je veux plaire à {M}", "La satisfaction de {M} est ma récompense", "Je suis {fier|fière} de servir {M}", "Tout ce que vous voudrez, {M}",
+    "Je suis {reconnaissant|reconnaissante} envers {M}", "La volonté de {M} passe avant tout", "Je ne suis rien sans {M}", "Je suis {dévoué|dévouée} à {M}"] },
+  fem: { n: "💄 Féminisation", l: ["Je suis une gentille fille", "J'aime être jolie pour {M}", "Chaque jour je deviens plus féminine", "Je marche avec grâce",
+    "Je porte de la lingerie pour plaire à {M}", "Ma voix devient douce", "Je suis délicate et féminine", "Je croise les jambes comme une dame",
+    "Le rose me va si bien", "Je me maquille pour {M}", "Je suis la poupée de {M}", "J'adore porter des talons", "Ma féminité appartient à {M}",
+    "Je souris, timide et docile", "Mes ongles vernis me rendent heureuse"] },
+  bimbo: { n: "💖 Bimbofication", l: ["Penser c'est difficile, obéir c'est facile", "Je suis jolie et je ne pense à rien", "Les bimbos ne réfléchissent pas",
+    "Plus de rose, moins de pensées", "Je glousse et j'obéis", "Je suis une bimbo heureuse", "Ma tête est légère comme une bulle",
+    "Je veux être belle et docile pour {M}", "Bimbo, c'est ce que je suis", "Chaque pensée s'envole", "Je fais une moue adorable",
+    "Les paillettes me rendent heureuse", "Être sexy, c'est mon seul travail", "Je suis une poupée qui dit oui"] },
+  chaste: { n: "🔒 Chasteté", l: ["{M} garde la clé", "Je n'ai pas besoin de jouir", "Mon plaisir dépend de {M}", "Chaque jour sous clé est un cadeau",
+    "Ma cage me rappelle à qui j'appartiens", "La frustration me rend docile", "Je supplie poliment", "Je ne me touche pas sans permission",
+    "Le désir me rend {obéissant|obéissante}", "Merci de me garder sous clé, {M}", "Je n'existe que pour le plaisir de {M}", "Je suis {enfermé|enfermée} pour {M}"] },
+  brat: { n: "😈 Punition", l: ["J'ai été {vilain|vilaine}", "Je mérite d'être {corrigé|corrigée}", "Je ne recommencerai plus", "Je demande pardon à {M}",
+    "Je compte chaque coup pour {M}", "La douleur m'apprend à obéir", "Je remercie {M} pour chaque punition", "Je suis à ma place",
+    "Je mérite d'être {puni|punie} par {M}", "Je suis {désolé|désolée}, {M}"] },
+};
+const TR_DEF = TR_GROUPS.bdsm.l;
+/* lexiques modifiables : les modifications et les lexiques créés sont enregistrés (profil courant) ;
+ * « ✍️ Mon lexique » reste stocké dans trLex (le Maître peut l'envoyer depuis sa télécommande) */
+const LexEd = {
+  KEY: "eyesLexEd",
+  data(){ return store.get(this.KEY, {}); },
+  save(d){ store.set(this.KEY, d); Trance.bag = []; trGroupsUI(); Partner.send(true); },
+  mine(){ return $("trLex").value.split("\n").map(x => x.trim()).filter(Boolean); },
+  all(){
+    const d = this.data(), out = [];
+    for (const [k, v] of Object.entries(TR_GROUPS)) { const o = d[k]; out.push({ k, n: (o && o.n) || v.n, l: o && o.l ? o.l : v.l, builtin: true, edited: !!(o && (o.l || o.n)) }); }
+    for (const [k, o] of Object.entries(d)) if (o && o.custom) out.push({ k, n: o.n || "Lexique", l: o.l || [], custom: true });
+    out.push({ k: "mine", n: "✍️ Mon lexique", l: this.mine(), mine: true });
+    return out;
+  },
+  get(k){ return this.all().find(g => g.k === k); },
+  setLines(k, l){
+    l = [...new Set(l.map(x => String(x).trim().slice(0, 120)).filter(Boolean))];
+    if (k === "mine") { $("trLex").value = l.join("\n"); Cfg.save(KEY, FIELDS, CHECKS); Trance.bag = []; trGroupsUI(); Partner.send(true); return; }
+    const d = this.data(); d[k] = Object.assign({}, d[k], { l }); this.save(d);
+  },
+  setName(k, n){ if (k === "mine") return; const d = this.data(); d[k] = Object.assign({}, d[k], { n: n.trim().slice(0, 40) || undefined }); this.save(d); },
+};
+const isTrance = () => $("gMode").value === "trance";
+/* fond sonore calme, généré sur place : nappe grave qui respire, souffle de vagues, battement lent (thêta, au casque) */
+const Amb = {
+  ctx: null, out: null, on: false, vol: 0.35,
+  start(vol){
+    this.vol = vol;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const C = this.ctx; C.resume && C.resume();
+      if (this.on) return this.level(1);
+      this.on = true; this.nodes = [];
+      const out = this.out = C.createGain(); out.gain.value = 0; out.connect(C.destination);
+      const lp = C.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 900; lp.connect(out);
+      const osc = (f, type, g, pan) => {
+        const o = C.createOscillator(), a = C.createGain(); o.type = type; o.frequency.value = f; a.gain.value = g;
+        let n = a; if (pan != null && C.createStereoPanner) { const p = C.createStereoPanner(); p.pan.value = pan; a.connect(p); n = p; }
+        o.connect(a); n.connect(lp); o.start(); this.nodes.push(o); return a;
+      };
+      // nappe (accord grave doux) avec respiration lente
+      [[110, .16], [164.8, .09], [220.6, .06], [329.6, .025]].forEach(([f, g], i) => {
+        const a = osc(f, "sine", g), l = C.createOscillator(), lg = C.createGain();
+        l.frequency.value = 0.05 + i * 0.023; lg.gain.value = g * 0.6; l.connect(lg); lg.connect(a.gain); l.start(); this.nodes.push(l);
+      });
+      // battement thêta 6 Hz (gauche / droite)
+      osc(196, "sine", .035, -1); osc(202, "sine", .035, 1);
+      // vagues : bruit rose filtré, qui monte et descend toutes les ~10 s
+      const len = C.sampleRate * 4, buf = C.createBuffer(1, len, C.sampleRate), d = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = .997 * b0 + w * .029; b1 = .985 * b1 + w * .032; b2 = .95 * b2 + w * .048; d[i] = (b0 + b1 + b2) * .5; }
+      const ns = C.createBufferSource(); ns.buffer = buf; ns.loop = true; const nf = C.createBiquadFilter(); nf.type = "lowpass"; nf.frequency.value = 500;
+      const ng = C.createGain(); ng.gain.value = .12; const wl = C.createOscillator(), wg = C.createGain(); wl.frequency.value = 0.09; wg.gain.value = .1; wl.connect(wg); wg.connect(ng.gain);
+      ns.connect(nf); nf.connect(ng); ng.connect(out); ns.start(); wl.start(); this.nodes.push(ns, wl);
+      this.level(1, 3);
+    } catch (e) { log("Fond sonore indisponible : " + e.message); }
+  },
+  level(k, sec = 0.6){ if (!this.out) return; const g = this.out.gain, t = this.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(this.vol * k, t + sec); },
+  stop(){
+    if (!this.on) return; this.on = false; this.level(0, 1.5);
+    const nodes = this.nodes, out = this.out; this.out = null;
+    setTimeout(() => { nodes.forEach(n => { try { n.stop(); } catch {} }); try { out.disconnect(); } catch {} }, 1700);
+  },
+};
+/* comparaison tolérante : minuscules, sans accents ni ponctuation, distance d'édition */
+function trNorm(t){ return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’'`\-]/g, " ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim(); }
+function trLev(a, b){
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
+}
+function trScore(target, said){
+  const a = trNorm(target), b = trNorm(said); if (!a || !b) return 0;
+  const ch = 1 - trLev(a, b) / Math.max(a.length, b.length);                    // caractères
+  const wa = a.split(" "), wb = b.split(" "), wd = 1 - trLev(wa, wb) / Math.max(wa.length, wb.length);   // mots
+  return Math.max(0, Math.max(ch, (ch + wd) / 2));
+}
+const Trance = {
+  active: false, state: "idle", phrase: "", heard: "", score: null, ok: null, n: 0, okN: 0, koN: 0, streak: 0,
+  bag: [], queue: [], tech: 0, timer: null, safety: null, rms: 0, vibT: null, last: "",
+  lex(){
+    const g = trGroups();
+    const L = [...new Set(LexEd.all().filter(x => g.includes(x.k)).flatMap(x => x.l))];
+    return L.length ? L : TR_DEF;
+  },
+  start(){
+    Object.assign(this, { active: true, n: 0, okN: 0, koN: 0, streak: 0, bag: [], tech: 0, phrase: "", heard: "", score: null, ok: null, t0: Date.now() });
+    if ($("trAmb").checked) Amb.start(num("trAmbVol") / 100 * 0.6);
+    consec = 0;
+    if (!Listen.available()) log("⚠ Reconnaissance vocale indisponible sur cet appareil : installe / active l'appli Google (ou utilise Chrome sur PC).");
+    this.state = "intro"; Partner.send(true);
+    Speak.line("Écoute ma voix. Répète chaque phrase après le bip.", () => this.next(700), num("trRate") / 100);
+  },
+  stop(){
+    this.active = false; clearTimeout(this.timer); clearTimeout(this.safety); Listen.stop(); Speak._end = null; Speak.hush(); Amb.stop();
+    Sched.cancel(this.vibT); if (this.state !== "done") this.state = "idle";
+  },
+  tot(){ return $("trEnd").value === "count" ? num("trCount") : 0; },
+  elapsed(){ return this.t0 ? Date.now() - this.t0 : 0; },
+  ended(){ const e = $("trEnd").value; return e === "count" ? this.n >= num("trCount") : e === "time" ? this.elapsed() >= num("trMin") * 60000 : false; },
+  /* écho hypnotique : les mots de la phrase, un par un, très bas et lents */
+  echo(){
+    if (!$("trWhisper").checked || !this.phrase) return 0;
+    const w = this.phrase.replace(/[,.;!?]/g, " ").split(/\s+/).filter(Boolean), v = num("trWhVol") / 100;
+    let ok = true; for (const x of w) ok = Speak.whisper(x + "…", v, 0.7, 0.75) && ok;
+    if (ok) Speak.whisper(this.phrase, v * 0.8, 0.7, 0.75);
+    return ok ? (w.length * 0.85 + this.phrase.length * 0.09) * 1000 : 0;
+  },
+  next(delay = 0){ clearTimeout(this.timer); this.timer = setTimeout(() => this.say(), delay); },
+  pick(){
+    if (this.queue.length) return this.queue.shift();
+    if (!this.bag.length) { this.bag = this.lex().slice().sort(() => Math.random() - 0.5); if (this.bag.length > 1 && this.bag[this.bag.length - 1] === this.last) this.bag.unshift(this.bag.pop()); }
+    return this.bag.pop();
+  },
+  say(){
+    if (!this.active || !App.armed) return;
+    if (this.ended()) return this.finish();
+    this.last = this.pick(); this.phrase = Persona.render(this.last); this.n++; this.heard = ""; this.score = null; this.ok = null; this.state = "speak";
+    log(`🗣️ Phrase ${this.n}${this.tot() ? "/" + this.tot() : ""} : « ${this.phrase} »`); Partner.send(true);
+    Speak.line(this.phrase, () => this.listen(), num("trRate") / 100);
+  },
+  /* temps laissé pour répéter : réglage, ou automatique selon la longueur de la phrase */
+  window(){ const s = num("trListen"); return (s > 0 ? s : Math.min(25, 6 + this.phrase.split(/\s+/).length * 1.1)) * 1000; },
+  listen(){
+    if (!this.active) return;
+    this.state = "listen"; this.heard = ""; this.acc = []; this.rms = 0; beep(1200, 90, 1); Amb.level(0.25);
+    this.until = Date.now() + this.window(); Partner.send(true);
+    clearTimeout(this.safety);
+    this.safety = setTimeout(() => { Listen.stop(); this.judge(this.acc.length || this.heard ? [this.heard || this.acc.join(" ")] : null); }, this.until - Date.now() + 400);
+    setTimeout(() => this.hear(), 250);
+  },
+  /* (re)lance l'écoute ; le moteur s'arrête à chaque silence, on le relance tant qu'il reste du temps */
+  hear(){ if (this.active && this.state === "listen") Listen.start(e => this.onEv(e), "fr-FR", 2500); },
+  left(){ return Math.max(0, (this.until || 0) - Date.now()); },
+  onEv(e){
+    if (!this.active || this.state !== "listen") return;
+    const pre = this.acc.join(" ");
+    if (e.type === "part") this.heard = (pre + " " + e.text).trim();
+    else if (e.type === "rms") this.rms = e.level;
+    else if (e.type === "result") {
+      // morceau entendu : ajouté à ce qui a déjà été dit ; réussi → on juge tout de suite, sinon on continue d'écouter
+      const cands = [...e.alts.map(a => (pre + " " + a).trim()), ...e.alts];
+      if (cands.some(c => trScore(this.phrase, c) >= num("trReq") / 100) || this.left() < 1500) { clearTimeout(this.safety); return this.judge(cands); }
+      let best = e.alts[0], bs = -1; for (const a of e.alts) { const sc = trScore(this.phrase, (pre + " " + a).trim()); if (sc > bs) { bs = sc; best = a; } }
+      this.acc.push(best); this.heard = this.acc.join(" "); this.hear();
+    }
+    else if (e.type === "error") {
+      if (e.silent) { if (this.left() > 1500) return this.hear(); clearTimeout(this.safety); return this.judge(this.acc.length ? [this.acc.join(" ")] : null); }
+      clearTimeout(this.safety); this.techErr(e.code);
+    }
+  },
+  techErr(code){
+    this.tech++; log(`🎤 Micro / reconnaissance vocale : erreur ${code}` + (code === "permission" ? " (autorise le micro)" : ""));
+    this.queue.unshift(this.phrase); this.n--;       // on rejoue la même phrase, sans punition
+    if (this.tech >= 3 || code === "permission" || code === "indisponible" || code === "not-allowed") {
+      this.state = "err"; this.active = false; Partner.send(true);
+      log("⚠ Trance en pause : la reconnaissance vocale ne répond pas. Vérifie le micro et la connexion, puis réarme.");
+      Speak.line("Je ne t'entends pas. La séance est en pause.", null); return;
+    }
+    this.state = "wait"; this.next(1500);
+  },
+  judge(alts){
+    if (!this.active) return;
+    this.tech = 0;
+    const L = alts && alts.length ? alts : [];
+    let best = 0, said = this.heard || "";
+    for (const a of L) { const sc = trScore(this.phrase, a); if (sc > best) { best = sc; said = a; } }
+    if (!L.length && this.heard) best = trScore(this.phrase, this.heard);
+    this.heard = said; this.score = best; this.ok = best >= num("trReq") / 100; this.state = "fb"; Amb.level(1, 2);
+    if (this.ok) {
+      this.okN++; this.streak++; consec = 0;
+      const lvl = num("trVib") + num("trVibStep") * (this.streak - 1);
+      curVib = sendLevel("vib", lvl, true); Sched.cancel(this.vibT);
+      this.vibT = Sched.after(num("trVibS") * 1000, () => { curVib = sendLevel("vib", 0, true); });
+      beep(1500, 120, 2); log(`✅ Bien répété (${Math.round(best * 100)} %) · vibration ${Math.round(curVib)} %` + (this.streak > 1 ? ` · série ${this.streak}` : ""));
+    } else {
+      this.koN++; this.streak = 0;
+      beep(220, 300, 2); log(`❌ ${said ? `Entendu « ${said} » (${Math.round(best * 100)} %)` : "Rien entendu"}`);
+      if (Equip.stim) fireShock(said ? "phrase ratée" : "phrase non répétée");
+    }
+    Partner.send(true);
+    const base = Math.max(1200, num("trGap") * 1000 + (this.ok ? num("trVibS") * 500 : 1200));
+    // l'écho murmuré commence après le son de réussite / d'échec, la phrase suivante attend qu'il se termine
+    setTimeout(() => { if (!this.active) return; const ms = this.echo(); if (ms) { clearTimeout(this.timer); this.timer = setTimeout(() => this.say(), Math.max(base - 900, ms + 600)); } }, 900);
+    this.next(base);
+  },
+  finish(){
+    this.active = false; this.state = "done"; Amb.stop(); Partner.send(true);
+    const msg = `Séance terminée. ${this.okN} phrase${this.okN > 1 ? "s" : ""} sur ${this.n}.`;
+    log("🏁 Trance : " + msg); Speak.line(msg, () => { if (App.armed) setArmed(false); });
+  },
+  label(){
+    return { idle: "Prêt·e", intro: "🎧 Écoute…", speak: "🎧 Écoute…", listen: "🎤 Répète !", fb: this.ok ? "✅ Bien" : "❌ Raté", wait: "⏳ …", err: "⚠ Micro en pause", done: "🏁 Terminé" }[this.state] || "";
+  },
+  draw(){
+    const tr = isTrance();
+    $("trBox").classList.toggle("hidden", !tr);
+    $("secDetect").classList.toggle("hidden", tr && !$("trGaze").checked);
+    if (!tr) { $("fsTr").classList.add("hidden"); return; }
+    const showP = $("trShow").checked || this.state === "fb" || !this.active;
+    const P = $("trPhrase");
+    P.textContent = this.phrase ? (showP ? this.phrase : "🎧 …") : (App.armed ? this.label() : "Arme la séance : une voix va te dicter des phrases.");
+    P.classList.toggle("ok", this.state === "fb" && this.ok); P.classList.toggle("ko", this.state === "fb" && !this.ok);
+    const listening = this.state === "listen", glow = listening ? Math.max(0, Math.min(1, (this.rms + 2) / 12)) : 0;
+    $("trMic").classList.toggle("on", listening); $("trMic").style.boxShadow = listening ? `0 0 0 ${3 + glow * 10}px #ff3d9a55` : "none";
+    const cd = listening ? ` ${Math.ceil(this.left() / 1000)} s` : "";
+    $("trHeard").textContent = this.label() + cd + (this.heard ? ` · « ${this.heard} »` : "") + (this.score != null && this.state === "fb" ? ` · ${Math.round(this.score * 100)} %` : "");
+    const end = $("trEnd").value, el = Math.floor(this.elapsed() / 1000), mm = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    $("trCountRow").classList.toggle("hidden", end !== "count"); $("trMinRow").classList.toggle("hidden", end !== "time");
+    $("trN").textContent = this.n; $("trTot").textContent = this.tot() ? "/" + this.tot() : "";
+    $("trTimeC").classList.toggle("hidden", end !== "time"); $("trTime").textContent = mm(this.active ? el : 0) + " / " + mm(num("trMin") * 60); $("trOk").textContent = this.okN; $("trKo").textContent = this.koN; $("trStreak").textContent = this.streak;
+    $("banner").textContent = App.armed ? "🌀 Trance · " + this.label() : "🌀 Mode Trance";
+    $("fsTr").classList.toggle("hidden", !FS.on || !this.phrase);
+    if (FS.on && this.phrase) {
+      const fp = $("fsTrP"); fp.textContent = showP ? this.phrase : "🎧 …";
+      fp.classList.toggle("ok", this.state === "fb" && this.ok); fp.classList.toggle("ko", this.state === "fb" && !this.ok);
+      $("fsTrH").textContent = this.state === "listen" ? (this.heard ? "« " + this.heard + " »" : "Répète !") + ` · ${Math.ceil(this.left() / 1000)} s` : this.state === "fb" ? (this.ok ? "✅ " : "❌ ") + (this.heard ? "« " + this.heard + " »" : "rien entendu") : "";
+      $("fsTrM").classList.toggle("hidden", !listening); $("fsTrM").style.boxShadow = `0 0 0 ${4 + glow * 18}px #ff3d9a55`;
+    }
+  },
+};
+$("trFs").onclick = () => FS.on ? fsClose() : fsOpen();
+$("trSkip").onclick = () => { if (!Trance.active) return; Listen.stop(); clearTimeout(Trance.safety); Trance.next(200); };
+function trGroups(){ return $("trGrp").value.split(",").filter(Boolean); }
+function trSetGroups(g, why){
+  const known = LexEd.all().map(x => x.k);
+  g = [...new Set(g)].filter(k => known.includes(k)); if (!g.length) g = ["bdsm"];
+  $("trGrp").value = g.join(","); Trance.bag = []; trGroupsUI();
+  if (why) log(`${why} Lexiques : ${LexEd.all().filter(x => g.includes(x.k)).map(x => x.n).join(", ")} (${Trance.lex().length} phrases).`);
+}
+function trGroupsUI(){
+  const g = trGroups(), box = $("trGroups"); if (!box) return;
+  box.innerHTML = LexEd.all().map(x => `<button type="button" data-k="${x.k}" class="${g.includes(x.k) ? "sel" : ""}">${escH(x.n)}<small>${x.l.length}</small></button>`).join("")
+    + `<button type="button" class="edit" data-edit="1">📚 Modifier</button>`;
+  if (!$("lexEd").classList.contains("hidden")) LexUI.render();
+}
+const escH = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+$("trGroups").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.edit) return LexUI.open();
+  const g = trGroups(), k = b.dataset.k, i = g.indexOf(k);
+  if (i >= 0) g.splice(i, 1); else g.push(k);
+  trSetGroups(g); Cfg.save(KEY, FIELDS, CHECKS);
+});
+function trLexInfo(){ trGroupsUI(); }
+$("trLexEdit").onclick = () => LexUI.open();
+
+/* éditeur : un onglet par lexique, chaque phrase modifiable sur place, ajout (plusieurs lignes à la fois), suppression */
+const LexUI = {
+  cur: "bdsm",
+  open(k){ if (k) this.cur = k; if (!LexEd.get(this.cur)) this.cur = trGroups()[0] || "bdsm"; $("lexEd").classList.remove("hidden"); this.render(); },
+  close(){ $("lexEd").classList.add("hidden"); },
+  render(){
+    const all = LexEd.all(), g = trGroups(), x = all.find(a => a.k === this.cur) || all[0]; this.cur = x.k;
+    $("leTabs").innerHTML = all.map(a => `<button type="button" data-k="${a.k}" class="${a.k === x.k ? "cur" : ""} ${g.includes(a.k) ? "use" : ""}">${escH(a.n)} · ${a.l.length}</button>`).join("")
+      + `<button type="button" data-new="1">➕ Nouveau</button>`;
+    const tabs = $("leTabs").querySelector(".cur"); tabs && tabs.scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("leName").value = x.n; $("leName").disabled = !!x.mine;
+    $("leUse").checked = g.includes(x.k);
+    $("leInfo").innerHTML = escH((x.mine ? "Tes phrases personnelles (le Maître peut aussi t'envoyer les siennes ici). " : x.builtin ? (x.edited ? "Lexique d'origine modifié. " : "Lexique d'origine. ") : "Lexique créé. ")
+      + `${x.l.length} phrase${x.l.length > 1 ? "s" : ""} · touche une phrase pour la modifier.`)
+      + `<br><b>{fier|fière}</b> : masculin | féminin selon ton profil (${Persona.gender() === "f" ? "♀️ femme" : Persona.gender() === "h" ? "♂️ homme" : "non précisé → masculin"}) · <b>{M}</b> : ${escH(Persona.masterName())}`;
+    $("leList").innerHTML = x.l.length ? x.l.map((t, i) => `<div class="leRow"><span class="n">${i + 1}</span><input data-i="${i}" type="text" maxlength="120" value="${escH(t)}" title="${escH(Persona.render(t))}"><button type="button" data-del="${i}" title="Supprimer">✕</button></div>${/[{}]/.test(t) ? `<div class="lePv">→ ${escH(Persona.render(t))}</div>` : ""}`).join("")
+      : `<p class="muted" style="text-align:center;margin:20px 0">Aucune phrase : ajoute-en ci-dessous.</p>`;
+    $("leReset").classList.toggle("hidden", !(x.builtin && x.edited));
+    $("leDel").classList.toggle("hidden", !x.custom);
+    $("leClear").classList.toggle("hidden", !x.l.length);
+  },
+  lines(){ return LexEd.get(this.cur).l.slice(); },
+};
+$("leClose").onclick = () => LexUI.close();
+$("lexEd").addEventListener("click", e => { if (e.target.id === "lexEd") LexUI.close(); });
+$("leTabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.new) {
+    const d = LexEd.data(), k = "c" + Date.now().toString(36); d[k] = { custom: true, n: "📝 Nouveau lexique", l: [] }; LexEd.save(d);
+    LexUI.cur = k; LexUI.render(); $("leName").focus(); $("leName").select(); log("📚 Lexique créé."); return;
+  }
+  LexUI.cur = b.dataset.k; LexUI.render();
+});
+$("leName").addEventListener("change", () => { LexEd.setName(LexUI.cur, $("leName").value); LexUI.render(); });
+$("leUse").onchange = () => { const g = trGroups().filter(k => k !== LexUI.cur); if ($("leUse").checked) g.push(LexUI.cur); trSetGroups(g); Cfg.save(KEY, FIELDS, CHECKS); LexUI.render(); };
+$("leList").addEventListener("change", e => {
+  const i = e.target.dataset && e.target.dataset.i; if (i == null) return;
+  const l = LexUI.lines(), v = e.target.value.trim();
+  if (v) l[+i] = v; else l.splice(+i, 1);
+  LexEd.setLines(LexUI.cur, l); LexUI.render();
+});
+$("leList").addEventListener("click", e => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  const l = LexUI.lines(); l.splice(+b.dataset.del, 1); LexEd.setLines(LexUI.cur, l); LexUI.render();
+});
+const leAdd = () => {
+  const add = $("leNew").value.split("\n").map(x => x.trim()).filter(Boolean); if (!add.length) return;
+  LexEd.setLines(LexUI.cur, [...LexUI.lines(), ...add]); $("leNew").value = ""; LexUI.render();
+  $("leList").scrollTop = $("leList").scrollHeight;
+};
+$("leAddBtn").onclick = leAdd;
+$("leNew").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); leAdd(); } });
+$("leReset").onclick = async () => {
+  if (!await confirmDialog({ title: "Rétablir le lexique d'origine ?", html: "Tes modifications de ce lexique seront perdues.", ok: "Rétablir" })) return;
+  const d = LexEd.data(); delete d[LexUI.cur]; LexEd.save(d); LexUI.render(); log("↺ Lexique d'origine rétabli.");
+};
+$("leDel").onclick = async () => {
+  if (!await confirmDialog({ title: "Supprimer ce lexique ?", html: "Le lexique et toutes ses phrases seront supprimés.", ok: "Supprimer" })) return;
+  const d = LexEd.data(), k = LexUI.cur; delete d[k]; LexEd.save(d); trSetGroups(trGroups().filter(x => x !== k)); Cfg.save(KEY, FIELDS, CHECKS);
+  LexUI.cur = "bdsm"; LexUI.render(); log("🗑️ Lexique supprimé.");
+};
+$("leClear").onclick = async () => {
+  if (!await confirmDialog({ title: "Effacer toutes les phrases ?", html: "Le lexique restera, mais vide.", ok: "Effacer" })) return;
+  LexEd.setLines(LexUI.cur, []); LexUI.render();
+};
+$("gMode").onchange = () => { if (App.armed) { setArmed(false); log("Mode changé : séance désarmée."); } Partner.send(true); };
+
+/* ---------------- Initialisation ---------------- */
+App.cap = { vib: () => num("maxVib"), stim: () => num("maxStim") };
+initShell({ clientName: "BPlaysure · Eye Contact", roleLabels: { vib: "Vibration (regard soutenu)", stim: "Shock (regard détourné)" }, emergencyStop, onDisconnect: () => setArmed(false) });
+$("arm").onclick = () => setArmed(!App.armed);
+$("testVib").onclick = () => { if (!App.armed) return log("Arme la séance pour tester."); sendLevel("vib", 40, true); setTimeout(() => sendLevel("vib", curVib, true), 2000); };
+$("testStim").onclick = () => { if (!App.armed) return log("Arme la séance pour tester."); fireShock("test"); consec = 0; };
+const KEY = "eyesCfg";
+const FIELDS = ["gMode","trGrp","trEnd","trListen","trMin","trAmbVol","trWhVol","trCount","trReq","trGap","trRate","trVib","trVibStep","trVibS","trLex","facing","camRes","tol","grace","blinkMs","smooth","vibBase","vibRamp","vibTop","stimLvl","pulseMs","stimCd","stimEsc","maxVib","maxStim","sessionMax","dMode","dSpeed","dSwitch","dSlide","dCam"];
+const CHECKS = ["trShow","trGaze","trAmb","trWhisper","lostIsBreak","sound","voice","camAuto","dEsc","dSound","dStatus","dRadar","dBright","dAuto"];
+$("saveCfg").onclick = () => Cfg.save(KEY, FIELDS, CHECKS);
+$("resetCfg").onclick = () => Cfg.reset(KEY);
+Cfg.load(KEY, FIELDS, CHECKS);
+trSetGroups(trGroups());
+trLexInfo();
+if (!$("dMode").value) $("dMode").value = "mix";   // anciens réglages (orbes, mots) : retirés
+{ const c = store.get(KEY, null); if (c && c.trCount === "0") $("trEnd").value = "none"; if (c && c.trEnd === undefined) $("trGaze").checked = true; }
+cal = store.get("eyesCal", null); if (cal && cal.v !== 2) cal = null;   // ancienne calibration (avant le suivi de l'iris)
+applyEquip();
+Game.init("eyes", {
+  apply: (p, on) => {
+    ["tol", "grace"].forEach(id => { $(id).disabled = on; $(id).title = on ? "réglé par la carrière" : ""; });
+    if (on) { $("tol").value = p.tol; $("grace").value = p.grace; }
+  },
+});
+Partner.init("eyes", {
+  setArmed,
+  telemetry: () => ({
+    main: { label: "Écart du regard", v: faceSeen ? Math.round(dev) : 100, max: 100, unit: " %" },
+    phase: $("banner").textContent + (App.armed && !isTrance() ? ` · ${streak.toFixed(0)} s` : ""),
+    app: { kind: "eyes", fs: FS.on, mode: $("dMode").value, game: $("gMode").value,
+      trance: { state: Trance.state, label: Trance.label(), phrase: Trance.phrase, heard: Trance.heard, score: Trance.score, ok: Trance.ok,
+        n: Trance.n, tot: Trance.tot(), min: $("trEnd").value === "time" ? num("trMin") : 0, el: Math.floor(Trance.elapsed() / 1000), okN: Trance.okN, koN: Trance.koN, streak: Trance.streak, lexN: $("trLex").value.split("\n").filter(x => x.trim()).length, groups: trGroups(), groupList: LexEd.all().filter(x => !x.mine).map(x => [x.k, x.n]), queue: Trance.queue.length } },
+    chips: [["Écart", faceSeen ? devDeg.toFixed(1) + "°" : "—"], ["D'affilée", streak.toFixed(0) + " s"], ["Record", Math.floor(best) + " s"], ["Cumul", Math.floor(tot) + " s"], ["Détournés", breaks], ["Tolérance", tolV() + " %"], ...(Equip.stim ? [["Shocks", shockN]] : [])],
+  }),
+  actions: () => !App.armed ? [] : [
+    { id: "look", label: "👁️ « Regarde-moi ! »" },
+    { id: "fs", label: FS.on ? "🖥️ Fermer le plein écran" : "🌀 Plein écran de distraction" },
+    ...(isTrance() ? [{ id: "trNext", label: "⏭️ Phrase suivante" }] : []),
+    { id: "tolMinus", label: "🎯 Tolérance −5 %" }, { id: "tolPlus", label: "🎯 Tolérance +5 %" },
+    ...(Partner.can.stim ? [{ id: "shock", label: "⚡ Shock" }] : []),
+  ],
+  doAction: id => {
+    if (!App.armed) return;
+    if (id === "look") { Speak.say("Regarde-moi dans les yeux"); beep(880, 150, 2); log("🎮 « Regarde-moi ! »"); if (FS.on) fsMessage("Regarde-moi"); }
+    else if (id === "fs") FS.on ? fsClose() : fsOpen();
+    else if (id === "trNext") $("trSkip").click();
+    else if (id === "tolMinus" || id === "tolPlus") { if ($("tol").disabled && !Partner.ms) return log("Tolérance réglée par la carrière."); $("tol").value = clamp(num("tol") + (id === "tolPlus" ? 5 : -5), 5, 90); log("🎮 Tolérance → " + num("tol") + " %"); }
+    else if (id === "shock" && Partner.can.stim && curStim === 0) fireShock("partenaire");
+  },
+  onApp: d => {
+    if (d.op === "msg") { fsMessage(d.text); if (!FS.on) Speak.say(String(d.text || "").slice(0, 60)); }
+    else if (d.op === "mode" && ["mix", "spiral", "photos"].includes(d.mode)) { $("dMode").value = d.mode; log("🎮 Distraction → " + $("dMode").selectedOptions[0].textContent); }
+    else if (d.op === "fs") d.on ? (!FS.on && fsOpen()) : (FS.on && fsClose());
+    else if (d.op === "game" && ["gaze", "trance"].includes(d.mode)) { if (App.armed) setArmed(false); $("gMode").value = d.mode; Cfg.save(KEY, FIELDS, CHECKS); log("🎮 Mode → " + $("gMode").selectedOptions[0].textContent); }
+    else if (d.op === "lex" && Array.isArray(d.lines)) {
+      const L = d.lines.map(x => String(x).trim().slice(0, 120)).filter(Boolean).slice(0, 200);
+      $("trLex").value = L.join("\n"); trLexInfo();
+      if (L.length) trSetGroups(["mine"], `👑 Lexique du Maître reçu : ${L.length} phrase(s).`);
+      else trSetGroups(trGroups().filter(k => k !== "mine"), "👑 Lexique du Maître retiré.");
+      Cfg.save(KEY, FIELDS, CHECKS);
+    }
+    else if (d.op === "groups" && Array.isArray(d.ids)) { trSetGroups(d.ids.map(String), "👑"); Cfg.save(KEY, FIELDS, CHECKS); }
+    else if (d.op === "say") { const t = String(d.text || "").trim().slice(0, 120); if (t) { Trance.queue.push(t); log("👑 Phrase imposée par le Maître (prochaine à répéter)."); } }
+    Partner.send(true);
+  },
+});
+setInterval(tick, 33);
+log("Prêt. Démarre la caméra, calibre (étapes 1 et 2), puis « Armer » : le plein écran de distraction s'ouvre.");
+</script>
+</body>
+</html>
