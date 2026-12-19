@@ -1,0 +1,537 @@
+@import url("https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Manrope:wght@400;500;600;700;800&display=swap");
+:root{--bg:#160C12;--panel:#21121B;--panel2:#1C0E16;--line:#3A2430;--fg:#EFE4D8;--mute:#A8949C;--acc:#C9A46A;--acc2:#B88AA6;--vib:#8FB3B0;--stim:#C8434F;--hr:#D0607E;--ok:#8DBF8B;--warn:#E0B054;--r:14px;--brass:#C9A46A;--brass2:#E6C88F;--blood:#B3243F;--plum:#160C12;--serif:'Bodoni Moda','Bodoni 72',Didot,'Noto Serif Display',Georgia,serif;--sans:Manrope,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior-y:contain}
+.hidden,[hidden]{display:none!important}
+.muted{color:var(--mute);font-size:12.5px}
+code{font-size:12px;background:#0006;padding:1px 4px;border-radius:4px}
+
+/* ---------- Haut fixe : en-tête + état ---------- */
+.top{position:sticky;top:0;z-index:10;background:var(--bg);box-shadow:0 6px 14px #0009;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon{background:transparent;border:1px solid var(--line);border-radius:10px;width:40px;height:40px;padding:0;font-size:20px;color:var(--fg)}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;font-size:12px;background:#2C1924;color:var(--mute);white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.pill.on{background:#173322;color:var(--ok)}
+
+.dock{margin:0 10px 8px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.banner{font-size:19px;font-weight:700;text-align:center;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.kpis div{background:var(--panel2);border-radius:10px;padding:5px;text-align:center;font-size:11px;color:var(--mute)}
+.kpis b{display:block;font-size:18px;color:var(--fg)}
+.stat{display:grid;grid-template-columns:78px 1fr 46px;gap:8px;align-items:center;margin:5px 0;font-size:13px}
+.stat span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.meter{height:12px;background:#140A10;border:1px solid var(--line);border-radius:6px;position:relative;overflow:hidden}
+.meter>div:first-child{height:100%;width:0;transition:width .12s}
+.meter .mark{position:absolute;top:0;bottom:0;width:2px;background:#fffa}
+.vibC{background:var(--vib)} .stimC{background:var(--stim)} .accC{background:var(--acc)} .warnC{background:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.chips b{color:var(--fg);font-variant-numeric:tabular-nums}
+canvas.spark{width:100%;height:56px;background:var(--panel2);border-radius:8px;display:block;margin-top:6px}
+
+/* ---------- Contenu ---------- */
+main{padding:4px 10px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto}
+details.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+details.card>summary{list-style:none;cursor:pointer;padding:14px 14px;font-weight:600;display:flex;align-items:center;gap:10px}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"›";margin-left:auto;color:var(--mute);font-size:22px;transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(90deg)}
+details.card>summary small{font-weight:400;color:var(--mute);font-size:12px}
+.body{padding:0 14px 14px}
+.body>p{margin:8px 0}
+
+label.f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:4px 0;border-bottom:1px solid #ffffff08}
+label.f>span{flex:1;font-size:14px}
+input[type=number],input[type=text],select{background:#140A10;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;width:92px}
+input[type=text]{width:100%;max-width:240px}
+select{width:auto;max-width:56vw}
+input[type=range]{width:44vw;max-width:220px;accent-color:var(--acc)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc)}
+button{background:#2A1822;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98)}
+button.primary{background:var(--brass);color:#1C0E16;border:none;font-weight:700;box-shadow:0 6px 18px #C9A46A40}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row>button{flex:1 1 auto}
+video{width:100%;max-height:240px;border-radius:10px;background:#000;object-fit:cover;display:block}
+#log{height:160px;overflow:auto;font:12px ui-monospace,monospace;background:#140A10;border-radius:10px;padding:8px;white-space:pre-wrap}
+.dev{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}
+.dev b{display:block;margin-bottom:2px}
+.dev label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0}
+table{width:100%;border-collapse:collapse;margin:6px 0}
+td,th{padding:4px;text-align:left;border-bottom:1px solid var(--line);font-weight:normal}
+th{color:var(--mute);font-size:12px}
+td input{width:76px!important}
+td button{padding:8px 11px}
+
+/* ---------- Barre d'actions en bas ---------- */
+nav.actions{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+nav.actions button{flex:1;height:56px;font-size:17px;font-weight:700;border-radius:16px}
+#arm{background:#2A1822}
+#arm.armed{background:var(--ok);color:#002b0c;border:none}
+#estop{background:#A01F38;color:#fff;border:none;flex:1.3}
+#closeBtn{background:var(--warn);color:#2b1d00;border:none;flex:1.3}
+
+/* ---------- Bandeau de notification dans l'application ---------- */
+.toast{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:30;background:#2A1822;border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:14px;padding:10px 14px;box-shadow:0 10px 24px #000a;font-size:15px;transition:opacity .3s,transform .3s}
+.toast small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.toast.out{opacity:0;transform:translateY(10px)}
+
+/* ---------- Fenêtre de confirmation ---------- */
+.modalBg{position:fixed;inset:0;z-index:9800;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 10px;font-size:19px}
+.modal .mbody{font-size:14px;color:var(--fg)}
+.modal .mbody li{margin:4px 0}
+.modal button[disabled]{opacity:.4}
+.ms{border-color:#b8860b!important;background:linear-gradient(135deg,#2a2210,var(--panel))!important}
+.crown{color:#E6C88F}
+
+/* ---------- Carrière ---------- */
+header h1 .lvlTag,.lvlTag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3a2f0c;color:#E6C88F;font-size:12px;font-weight:700;vertical-align:middle}
+.gHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.gLvlBig{font-size:22px;color:#E6C88F}
+.gGoal{background:#140A10;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;margin:8px 0}
+#gDock{margin-top:6px;font-size:13px;color:#E6C88F}
+
+@media (min-width:900px){ .top{max-width:none} }
+/* v2.1 : guide de rythme, éditeur des objectifs de carrière, ahegao */
+.meter .mark.tgt{width:4px;margin-left:-2px;background:#E6C88F;box-shadow:0 0 6px #E6C88F;transition:left .1s linear}
+details.sub{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0}
+details.sub>summary{cursor:pointer;font-weight:600;padding:4px 0}
+.gTblWrap{overflow-x:auto;max-height:60vh;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.gTbl{border-collapse:collapse;font-size:12px;min-width:100%}
+.gTbl th{position:sticky;top:0;background:var(--panel2);padding:4px;font-weight:600;white-space:nowrap;z-index:1}
+.gTbl td{padding:2px;text-align:center}
+.gTbl td:first-child{position:sticky;left:0;background:var(--panel);font-weight:700;white-space:nowrap;padding:0 6px}
+.gTbl input{width:58px;padding:4px;font-size:12px;text-align:center}
+.gTbl input.end{border-color:#6b5a1d}
+.gTbl input.cust{background:#3a2f0c;color:#E6C88F}
+.gTbl tr.cur td{background:#2D1724}
+.gEditR{display:grid;grid-template-columns:1fr 64px 64px;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+.gEditR input{width:100%;padding:4px}
+.agFace{font-size:40px;text-align:center}
+
+/* champs verrouillés par la carrière : le toucher explique pourquoi */
+label.f input:disabled,label.f select:disabled{pointer-events:none}
+label.f:has(> input:disabled[title*="carrière"])>span::after,label.f:has(> select:disabled[title*="carrière"])>span::after{content:" 🔒";opacity:.8}
+
+/* monitoring replié : seul le bandeau d'état reste */
+body.dockMin .top .dock>*:not(.banner){display:none!important}
+body.dockMin .top .dock{padding:6px 10px;margin-bottom:6px}
+#dockBtn{margin-left:auto}
+#dockBtn+.pill,#dockBtn~#connState{margin-left:6px}
+
+/* =====================================================================
+ * Grand écran (ordinateur) : mise en page « site web »
+ * Rien ne change sur téléphone (en dessous de 1000 px de large).
+ * ===================================================================== */
+@media (hover:hover){
+  button:hover{filter:brightness(1.15)}
+  details.card>summary:hover{background:#ffffff06}
+  a.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px #000a;border-color:#4A2E3C}
+}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* Règles du grand écran (pour que ça ne se reproduise pas) :
+ * - tout se règle en largeur fluide (auto-fill, fr, %) : aucune colonne figée trop étroite ;
+ * - une seule zone qui défile par écran ; les boutons Armer / ARRÊT ne recouvrent jamais le contenu ;
+ * - l'écran de jeu tient dans la hauteur de la fenêtre (la vidéo prend la place restante) ;
+ * - tester à 1100, 1366 et 1920 px de large avant chaque version (voir README, « Interface ordinateur »). */
+@media (min-width:1000px){
+  :root{--pageW:1500px;--padX:max(20px,calc((100vw - var(--pageW)) / 2))}
+  html{scrollbar-color:#4A2E3C var(--bg)}
+  body{font-size:15.5px}
+  /* barre du haut : ‹ titre · onglets au centre · Armer / ARRÊT à droite, puis le tableau de bord */
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;column-gap:16px;padding-left:var(--padX);padding-right:var(--padX);background:#1A0E15ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 8px 24px #0008}
+  .top>header{grid-column:1;grid-row:1;padding:10px 0;min-height:60px}
+  .top>header h1{flex:0 1 auto;font-size:20px}
+  .top>#appTabs{grid-column:2;grid-row:1;margin:0;max-width:none}
+  .top>#appTabs button{padding:0 16px;flex:none;white-space:nowrap}
+  .top>.dock,.top>#hud{grid-column:1/-1}
+  .top>.dock{grid-row:2;margin:0 0 12px;padding:10px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px}
+  .top>.dock>*{min-width:0}
+  .top>.dock>.banner{flex:0 1 340px;font-size:18px!important;text-align:left;margin:0}
+  .top>.dock>.stat{flex:1 1 260px;margin:2px 0}
+  .top>.dock>.chips,.top>.dock>#gDock,.top>.dock>.kpis{flex:1 1 100%}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  .kpis b{font-size:20px}
+  body.dockMin .top>.dock{display:block}
+  /* applis : le tableau de bord en direct devient une colonne fixe à droite (façon tableau de bord de stream),
+     l'écran de jeu garde toute la hauteur de la fenêtre */
+  body:has(#appTabs){--dockW:clamp(290px,23vw,370px)}
+  body:has(#appTabs) .top{backdrop-filter:none;background:#1A0E15}   /* sinon la colonne fixe se cale sur la barre, pas sur la fenêtre */
+  body:has(#appTabs) .top>.dock{position:fixed;top:calc(var(--topH,62px) + 18px);right:var(--padX);width:var(--dockW);max-height:calc(100vh - var(--topH,62px) - 36px);overflow:auto;margin:0;z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:16px;border-radius:18px;box-shadow:0 10px 30px #0008}
+  body:has(#appTabs) .top>.dock>*{flex:none!important}
+  body:has(#appTabs) .top>.dock>.banner{font-size:17px!important;margin-bottom:4px}
+  body:has(#appTabs) .top>.dock .kpis{grid-template-columns:repeat(2,1fr)}
+  body:has(#appTabs) main{padding-right:calc(var(--padX) + var(--dockW) + 18px)}
+  /* Armer / ARRÊT : dans la barre du haut, toujours visibles, ne cachent rien */
+  body:has(#appTabs):not(.camMax) nav.actions{top:10px;bottom:auto;left:auto;right:var(--padX);z-index:20;width:auto;padding:0;gap:8px;background:none;border:none;box-shadow:none;transform:none;backdrop-filter:none}
+  body:has(#appTabs):not(.camMax) nav.actions button{flex:none;height:40px;min-width:110px;padding:0 20px;font-size:14.5px;border-radius:12px}
+  /* sans onglets (télécommande) et en caméra plein écran : barre flottante centrée en bas */
+  nav.actions{left:50%;right:auto;bottom:18px;transform:translateX(-50%);width:min(680px,92vw);padding:10px;background:#25131Dee;backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px #000c}
+  nav.actions button{height:54px}
+  /* contenu : largeur fluide, centrée */
+  main{padding:18px var(--padX) 120px;margin:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:16px;align-items:start}
+  body:has(#appTabs) main{padding-bottom:40px}
+  main>*{min-width:0}
+  main>details.card:has(#log),main>details.card:has(.gTblWrap),main>.wide{grid-column:1/-1}
+  /* Réglages / Carrière : colonnes façon « masonry », pas de trous quand on ouvre un menu */
+  body[data-apptab="cfg"] main,body[data-apptab="car"] main{display:block;columns:400px;column-gap:16px}
+  body[data-apptab="cfg"] main>*,body[data-apptab="car"] main>*{break-inside:avoid;margin:0 0 16px}
+  body[data-apptab="cfg"] main>details.card:has(#log),body[data-apptab="car"] main>details.card:has(.gTblWrap),body[data-apptab="car"] main>.wide{column-span:all}
+  /* Jeu : une scène centrale (caméra, carte, spirale…) + une colonne d'infos si besoin, sans défilement */
+  body[data-apptab="play"] main{grid-template-columns:minmax(0,1100px);justify-content:center}
+  body[data-apptab="play"] main>.stage{order:-1}
+  body[data-apptab="play"] main>details[data-tab="play"]>summary{display:none}
+  body[data-apptab="play"] main>details[data-tab="play"]>.body{padding-top:16px}
+  body[data-apptab="play"] main video{max-height:calc(100vh - var(--topH,62px) - 250px);min-height:240px;object-fit:contain}
+  /* une caméra avec calque (squelette, anneaux, repères) garde la taille exacte de l'image : le calque reste aligné */
+  body[data-apptab="play"] main .camWrap{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto}
+  body[data-apptab="play"] main .camWrap video{width:auto;max-width:100%;object-fit:cover}
+  details.card>summary{padding:16px 18px;font-size:16px}
+  .body{padding:0 18px 18px}
+  video{max-height:440px}
+  select{max-width:320px}
+  input[type=range]{width:220px}
+  #log{height:220px}
+  .toast{left:auto;right:24px;bottom:24px;width:400px}
+  /* aide : fenêtre centrée plutôt que panneau du bas */
+  #helpSheet{align-items:center}
+  #helpSheet .hsBox{max-width:640px;border-radius:20px;padding:18px 22px 22px}
+}
+/* =====================================================================
+ * Style « appli » (inspiré des applis de jouets connectés) + HUD compact
+ * ===================================================================== */
+.camMaxBtn{position:absolute;top:8px;right:8px;z-index:5;width:40px;height:40px;padding:0;border-radius:50%;border:none;background:#000a;color:#fff;font-size:18px}
+#hud{display:none}
+.awayHidden{display:none!important}
+body.camMax,body.camFull,body.pressOn{overflow:hidden}
+.hudBan{font-weight:800;font-size:15px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px 8px}
+.hudRow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 2px 2px}
+.hudRow::-webkit-scrollbar{display:none}
+.hw{flex:none;min-width:92px;padding:8px 10px 6px;border-radius:16px;background:linear-gradient(160deg,#ffffff14,#ffffff06);border:1px solid #ffffff17;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:6px;box-shadow:0 6px 18px #0006}
+.hw i{font-style:normal;font-size:15px}
+.hw .hv{font:800 18px system-ui;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.hw canvas{grid-column:1/-1;width:100%;height:20px;margin-top:3px}
+.hw.kp{display:block;text-align:center;min-width:78px;padding:8px 10px}
+.hw.kp .hv{display:block;text-align:center;font-size:19px}
+.hw.kp small{display:block;color:var(--mute);font-size:10.5px;white-space:nowrap;margin-top:1px}
+/* vue caméra plein écran */
+body.camMax::before{content:"";position:fixed;inset:0;background:#000;z-index:49}
+.camWrap.max{position:fixed!important;z-index:50;margin:0;border-radius:0}
+/* plein écran : la toile redessine la vidéo (VidMirror) ; la vidéo reste minuscule et invisible, mais tourne */
+canvas.vidMirror{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;pointer-events:none}
+video.vidMirrored,.camWrap.max video.vidMirrored,body.camFull .camWrap video.vidMirrored,.lcView.big video.vidMirrored{position:absolute!important;left:0!important;top:0!important;width:2px!important;height:2px!important;min-height:0!important;opacity:0!important;pointer-events:none}
+.camWrap.max video{width:100%!important;height:100%!important;max-height:none!important;border-radius:0}
+.camMaxBtn.out{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:80;width:46px;height:46px;font-size:20px;background:#000c;border:1px solid #fff4}
+body.camMax .top{position:fixed;left:0;right:0;top:0;z-index:60;background:linear-gradient(#000a,#0000)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding-top:calc(8px + env(safe-area-inset-top))}
+body.camMax .top header,body.camMax .top>.dock{display:none!important}
+body.camMax #hud{display:block!important;padding:0 64px 0 10px}
+body.camMax nav.actions{z-index:60}
+body.camMax .toast{z-index:65}
+#camActs{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100% - 200px)}
+#camActs button{height:44px;padding:0 14px;border-radius:14px;background:#000b;border:1px solid #fff4;color:#fff;font-weight:800;font-size:14px;backdrop-filter:blur(8px)}
+#camActs button.primary{background:var(--acc);border-color:var(--acc)}
+#camActs button.hidden{display:none}
+
+@media (max-width:999px){
+  body{background:var(--bg)}
+  .top{background:#160C12d6;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:none;border-bottom:1px solid #ffffff0d}
+  header{position:relative;justify-content:center;min-height:52px}
+  header h1{flex:0 1 auto;text-align:center;font-size:18px;font-weight:800;max-width:58%}
+  header #menuBtn{position:absolute;left:6px;top:50%;transform:translateY(-50%)}
+  header #dockBtn{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+  /* état de la connexion : simple pastille (vert = connecté) */
+  header #connState{position:absolute;right:50px;top:50%;transform:translateY(-50%);font-size:0;width:10px;height:10px;padding:0;border-radius:50%;background:#753C5D;box-shadow:0 0 0 3px #ffffff0a}
+  header #connState.on{background:var(--ok);box-shadow:0 0 0 3px #8DBF8B33,0 0 10px var(--ok)}
+  .icon.back{border:none;font-size:34px;font-weight:300;line-height:1;width:40px}
+  #dockBtn{border:none;background:#ffffff0d;border-radius:50%;width:36px;height:36px;font-size:15px}
+  #hud{display:block;padding:2px 10px 10px}
+  body.dockFull #hud,body.noHud #hud{display:none}
+  body:not(.dockFull):not(.noHud) .top>.dock{display:none}
+  .top>.dock{border-radius:18px;background:#1F1019;border-color:#ffffff0d}
+  main{padding:12px 12px calc(104px + env(safe-area-inset-bottom));gap:12px}
+  details.card{background:#1F1019;border:1px solid #ffffff0a;border-radius:18px;box-shadow:0 8px 22px #0005}
+  details.card>summary{padding:15px 16px;font-size:15.5px}
+  details.card>summary::after{content:"›";font-size:24px;color:#7E6873}
+  details.card[open]>summary{border-bottom:1px solid #ffffff08;margin-bottom:6px}
+  .body{padding:2px 16px 16px}
+  label.f{border-bottom:1px solid #ffffff07}
+  input[type=checkbox]{accent-color:var(--acc)}
+  input[type=range]{accent-color:var(--acc)}
+  nav.actions{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px;border-radius:24px;background:#21121Bdb;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff12;box-shadow:0 14px 34px #000c}
+  nav.actions button{height:52px;border-radius:18px;font-size:16px}
+  #arm{background:#2C1924;border:1px solid #ffffff12}
+  .toast{bottom:calc(92px + env(safe-area-inset-bottom));border-radius:16px}
+  video{border-radius:14px}
+}
+@media (min-width:1000px){
+  #dockBtn{display:none}
+}
+
+/* ---------- onglets des applis : Jeu · Réglages · Carrière ---------- */
+#appTabs{display:flex;gap:4px;margin:0 10px 8px;padding:4px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff0d}
+#appTabs button{flex:1;height:36px;border:none;border-radius:10px;background:none;color:var(--mute);font-weight:700;font-size:13.5px;padding:0}
+#appTabs .helpBtn{flex:none;width:40px;font-size:16px}
+#helpSheet{position:fixed;inset:0;z-index:9600;background:#000a;display:flex;align-items:flex-end;justify-content:center}
+#helpSheet.hidden{display:none}
+#helpSheet .hsBox{width:100%;max-width:560px;max-height:80vh;overflow:auto;background:var(--card,#20111A);border-radius:20px 20px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom));border:1px solid #ffffff14}
+#helpSheet .hsHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+#helpSheet .hsHead button{width:38px;height:38px;padding:0;border-radius:50%}
+#helpSheet .hsBody h4.hsSec{margin:16px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc,#C9A46A)}
+#helpSheet .hsBody p.hsIntro{font-weight:600;font-size:14.5px}
+#helpSheet .hsBody p{margin:10px 0;font-size:14px;line-height:1.45;color:var(--txt,#eee)}
+@media (max-width:999px){ body:not(.fitted):has(.top>.dock) main{visibility:hidden} }
+#appTabs button.sel{background:var(--acc);color:#1C0E16;box-shadow:0 4px 12px #C9A46A40}
+body[data-apptab="play"] main>[data-tab]:not([data-tab="play"]),
+body[data-apptab="cfg"] main>[data-tab]:not([data-tab="cfg"]),
+body[data-apptab="car"] main>[data-tab]:not([data-tab="car"]){display:none!important}
+body.camMax #appTabs{display:none}
+/* ---------- téléphone : Armer / ARRÊT discrets, écran de jeu sans défiler ---------- */
+@media (max-width:999px){
+  nav.actions{left:auto;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:5px;gap:5px;border-radius:18px}
+  nav.actions button{flex:none;height:42px;min-width:0;padding:0 16px;border-radius:14px;font-size:14px;font-weight:800}
+  #estop{background:#A01F38}
+  main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+  body[data-apptab="play"] main{gap:10px}
+  body[data-apptab="play"] .camWrap video{max-height:calc(100dvh - var(--topH,160px) - 150px);object-fit:cover}
+  body[data-apptab="play"] main>details[data-tab="play"]>summary{display:none}
+  body[data-apptab="play"] main>details[data-tab="play"]>.body{padding-top:12px}
+  body[data-apptab="play"]{overflow-x:hidden}
+}
+
+/* DG-LAB Coyote : appareils détectés */
+.cyFound{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cyFound button{text-align:left;height:auto;min-height:40px;padding:8px 12px;font-size:14px;font-weight:650}
+.cyFound button small{opacity:.6;font-weight:500;margin-left:6px}
+
+/* Posture Trainer : choix du mode (Tenir · Faire) en tête de l'écran de jeu */
+.postSeg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 10px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff10}
+.postSeg button{height:40px;border:none;border-radius:10px;background:none;color:var(--mute);font-weight:750;font-size:14px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.postSeg button.sel{background:var(--brass);color:#1C0E16;box-shadow:0 4px 12px #C9A46A40}
+.quickRow{display:flex;gap:8px;margin:0 0 10px}
+.quickRow select{flex:1;min-width:0;max-width:none}
+.quickRow button{flex:none;padding:0 14px}
+
+/* =====================================================================
+ * Applis : réglages rapides, téléphone simplifié, « console » sur PC
+ * ===================================================================== */
+#cfgCol{display:none}
+#allCfgBtn{display:none}
+.srchHide{display:none!important}
+#secQuick>summary{pointer-events:auto}
+@media (max-width:999px){
+  /* Réglages : l'essentiel (réglages rapides + appareils) ; le reste derrière un seul bouton */
+  body.uiSimple[data-apptab="cfg"] #allCfgBtn{display:block;width:100%;height:50px;border-radius:16px;background:#1F1019;border:1px dashed #ffffff26;color:var(--fg);font-weight:700;font-size:15px}
+  body.uiSimple[data-apptab="cfg"] main>[data-tab="cfg"]:not(#secQuick):not(#conn):not(#allCfgBtn):not(#uiSegPhone){display:none!important}
+  body[data-apptab="cfg"] #uiSegPhone{display:grid}
+  #secQuick{border-color:#C9A46A40!important}
+  #secQuick>summary::after{content:""!important}
+}
+@media (min-width:1000px){
+  body.console{--cfgW:clamp(290px,23vw,360px)}
+  body.console #appTabs button[data-t]{display:none}
+  body.console #appTabs{padding:0;background:none;border:none}
+  body.console #appTabs .helpBtn{width:auto;padding:0 16px;height:40px;border-radius:12px;background:#301927;border:1px solid #33202B}
+  body.console #appTabs .helpBtn::after{content:" Aide";font-size:14px;color:var(--fg)}
+  /* colonne des réglages : à gauche, défile seule, la caméra reste visible */
+  body.console #cfgCol{display:flex;flex-direction:column;gap:8px;position:fixed;left:var(--padX);top:calc(var(--topH,62px) + 18px);bottom:18px;width:var(--cfgW);overflow:auto;box-sizing:border-box;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;z-index:4;scrollbar-width:thin}
+  body.console main{padding-left:calc(var(--padX) + var(--cfgW) + 18px)}
+  #cfgCol .cfgHead{display:flex;align-items:baseline;justify-content:space-between;padding:2px 4px}
+  #cfgCol .cfgHead small{color:var(--mute);font-size:11.5px}
+  #cfgCol #cfgSearch{-webkit-appearance:none;appearance:none;flex:none;width:100%;box-sizing:border-box;height:38px;border-radius:10px;background:#1A0E15;border:1px solid var(--line);color:var(--fg);padding:0 12px;font-size:14px;margin-bottom:4px}
+  #cfgCol>details.card{margin:0;border-radius:12px;background:#ffffff05;border:1px solid #ffffff0d;box-shadow:none;flex:none}
+  #cfgCol>details.card[open]{background:#2A1621;border-color:#3a2a40}
+  #cfgCol>details.card>summary{padding:11px 12px;font-size:14.5px}
+  #cfgCol .body{padding:0 12px 12px}
+  #cfgCol label.f{font-size:13.5px}
+  #cfgCol select{max-width:170px}
+  #cfgCol input[type=number],#cfgCol input[type=text]{max-width:110px}
+  #cfgCol input[type=range]{width:130px}
+  #cfgCol #secGame{background:var(--panel);border-color:var(--line)}
+  /* réglages rapides dans le tableau de bord, à droite */
+  body.console .top>.dock #secQuick{margin:6px 0 0;background:#ffffff06;border:1px solid #ffffff12;border-radius:14px;box-shadow:none}
+  body.console .top>.dock #secQuick>summary{padding:10px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);pointer-events:none}
+  body.console .top>.dock #secQuick>summary::after{content:""}
+  body.console .top>.dock #secQuick .body{padding:0 12px 10px}
+  body.console .top>.dock #secQuick label.f{font-size:13px;padding:6px 0}
+  body.console .top>.dock #secQuick input[type=number]{max-width:84px}
+  body.console .top>.dock #secQuick select{max-width:150px}
+}
+/* les réglages s'enregistrent tout seuls : le bouton « Sauvegarder » n'est plus utile */
+#saveCfg{display:none!important}
+
+/* Interface Simple / Avancé */
+.uiSeg{display:none;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff10;margin:0 0 4px}
+.uiSeg button{height:38px;border:none;border-radius:10px;background:none;color:var(--mute);font-weight:750;font-size:14px}
+.uiSeg button.sel{background:#C9A46A24;color:var(--brass2);border-color:#C9A46A99;box-shadow:inset 0 0 0 1.5px #C9A46A99;font-weight:700}
+#simpleNote{display:none;font-size:12.5px;margin:2px 4px 6px}
+#simpleNote a{color:#ff7ab8}
+@media (min-width:1000px){
+  body.console #cfgCol .uiSeg{display:grid;flex:none}
+  body.console.uiSimple #cfgSearch{display:none}
+  body.console.uiSimple #simpleNote{display:block}
+  body.console.uiSimple #cfgCol>details[data-tab="cfg"]:not(#conn):not(#secQuick){display:none!important}
+  body.console.uiSimple #cfgCol>#secQuick{background:#ffffff06;border-color:#C9A46A40}
+  body.console.uiSimple #cfgCol>#secQuick>summary{pointer-events:none}
+  body.console.uiSimple #cfgCol>#secQuick>summary::after{content:""}
+}
+
+/* ---------- v2.38 : écran commun des applis ---------- */
+.hw .hl{grid-column:1/-1;order:-1;font-size:10px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:1px}
+header #connState{font-size:0;width:auto;height:auto;padding:5px 8px;border-radius:999px;background:#ffffff10;box-shadow:none;cursor:pointer;white-space:nowrap;line-height:1}
+header #connState::before{content:"🔌";font-size:13px;filter:grayscale(1) opacity(.6)}
+header #connState.on{background:#8DBF8B22;box-shadow:0 0 0 1px #8DBF8B55}
+header #connState.on::before{filter:none}
+header #connState.on::after{content:" ✓";font-size:12px;font-weight:800;color:#A9D3A5}
+#arm:not(.armed){background:var(--acc)!important;color:#1C0E16;border:none!important;box-shadow:0 6px 16px #C9A46A40}
+#closeBtn{white-space:nowrap;padding:0 10px}
+.camPh{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:100%;min-height:150px;border-radius:14px;background:#190D14;border:1.5px dashed #ffffff26;color:var(--fg);padding:12px}
+.camPh .cpIc{font-size:30px}
+.camPh b{font-size:16px}
+.camPh small{color:var(--mute);font-size:12px;font-weight:400}
+.camPh.hidden{display:none}
+.camEmpty{min-height:160px}
+.camEmpty .camMaxBtn{display:none}
+
+/* ---------- caméra en direct : bandeau côté Sub ---------- */
+#lcBanner{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 60px);z-index:60;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:#2a0b12f0;border:1px solid #B3243F88;color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 24px #0008;max-width:calc(100vw - 20px)}
+#lcBanner.hidden{display:none}
+#lcBanner span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lcBanner button{height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;background:#B3243F;color:#fff;border:none;flex:none}
+
+/* ---------- mission avec réglages imposés ---------- */
+.mRunBox{border:1px solid #E6C88F66;background:#E6C88F14;border-radius:16px;padding:12px 14px;margin:0 0 12px}
+.mRunT{font-size:15px}
+.mRunTx{margin:4px 0 6px;font-size:14px}
+.mRunCfg{font-size:13px;color:#E6C88F;margin-bottom:8px}
+.mRunBox .row{margin:0;gap:8px}
+label.mLocked{opacity:.75;position:relative}
+label.mLocked span::after{content:" 🔒";font-size:12px}
+.mcCfg{border:1px solid #ffffff14;border-radius:12px;padding:8px 10px;margin:6px 0}
+.mcH{font-weight:700;margin-bottom:4px}
+.mcH small{display:block;font-weight:400;font-size:12px}
+.mCfgL{color:#E6C88F}
+.modal.mCompose{max-height:86vh;overflow:auto}
+.mActBox{border-radius:16px;padding:12px 14px;margin:0 0 12px;font-size:14.5px}
+.mActBox.r{border:1px solid #8DBF8B66;background:#8DBF8B14}
+.mActBox.p{border:1px solid #B3243F66;background:#B3243F14}
+.mActT{font-size:22px;font-weight:800;margin-top:4px}
+.mObey{font-size:13px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#ffffff08}
+.mOcc{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mOcc span{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mute);min-width:30px}
+.mOcc b{font-size:16px}
+.mDiagH{font-weight:700;margin-bottom:6px}
+.mDiagR{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #ffffff0d;font-size:13.5px}
+.mDiagR button{height:32px;padding:0 12px;font-size:12.5px}
+
+/* ================= v2.43 · Velours et laiton =================
+ * Prune profond, laiton pour ce qui se règle, rouge sang réservé à l'arrêt et au shock.
+ * Titres en Bodoni (carton d'invitation), texte en Manrope. Polices en ligne, repli système hors ligne. */
+body{font-family:var(--sans);letter-spacing:.005em;
+  background:radial-gradient(120% 70% at 50% -10%,#2A1320 0%,var(--bg) 60%) fixed,var(--bg)}
+header h1,.modal h3,.banner,.mActT,.gLvlBig,h2,.homeTitle,.meWho b,.pHead b{font-family:var(--serif);font-weight:500;letter-spacing:.01em}
+header h1{font-size:20px}
+.banner{font-size:24px;font-weight:500}
+.modal h3{font-size:22px}
+.kpis b,.chips b,.stat span:last-child{font-family:var(--serif);font-weight:600}
+.kpis b{font-size:21px}
+/* surfaces : velours mat, filet laiton très discret */
+.card,details.card{background:linear-gradient(180deg,#24131D,#1E0F18);border-color:#3A2430}
+details.card[open]>summary{color:var(--brass2)}
+details.card>summary::after{color:var(--brass)}
+/* boutons : pilules ; laiton = action principale, rouge sang = arrêt */
+button{border-radius:999px;font-family:var(--sans);font-weight:600;background:#2A1822;border-color:#4A2E3C}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+button.primary,#arm:not(.armed){background:var(--brass)!important;color:#1C0E16!important;border:none!important;box-shadow:0 6px 18px #C9A46A33!important}
+#arm.armed{background:transparent!important;color:var(--brass2)!important;border:1.5px solid var(--brass)!important;box-shadow:inset 0 0 0 1px #C9A46A33!important}
+#closeBtn{background:transparent!important;color:var(--brass2)!important;border:1.5px solid var(--brass)!important}
+#estop,button.danger{background:var(--blood)!important;color:#fff!important;border:none!important;box-shadow:0 6px 18px #B3243F40!important}
+nav.actions button{border-radius:999px}
+.icon{border-radius:50%;border-color:#4A2E3C}
+.pill{background:#2E1A27;color:var(--brass2);border:1px solid #4A2E3C}
+.lvlTag,header h1 .lvlTag{background:transparent!important;border:1px solid var(--brass);color:var(--brass2)!important;font-family:var(--sans)}
+input[type=number],input[type=text],select,textarea{border-radius:12px;border-color:#4A2E3C;font-family:var(--sans)}
+input[type=range]{accent-color:var(--brass)}
+input[type=checkbox],input[type=radio]{accent-color:var(--brass)}
+.toast{border-left-color:var(--brass);background:#2A1822}
+::selection{background:#C9A46A55}
+/* une seule apparition orchestrée : l'écran se dévoile comme un rideau */
+@media (prefers-reduced-motion:no-preference){
+  /* « backwards » et pas « both » : une fois finie, l'animation ne laisse rien sur <main>. Avec « both », il gardait
+     filter: blur(0px), et un filtre décale tout ce qui est en position fixe : caméra plein écran noire (v2.43 → v2.48). */
+  main{animation:bpVeil .5s cubic-bezier(.2,.7,.2,1) backwards}
+  @keyframes bpVeil{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+}
+/* titres de section : petite capitale Bodoni en laiton, pas de majuscules criardes */
+h2,.stH,#helpSheet .hsBody h4.hsSec,.homeHero small{text-transform:none!important;letter-spacing:.01em!important;font-family:var(--serif);font-weight:500!important;color:var(--brass2)!important;font-size:17px!important}
+.homeHero small{font-size:13px!important}
+.hw .hl{text-transform:none!important;letter-spacing:0!important;font-size:11px!important;font-weight:600!important}
+.camPh{background:#1A0E15!important;border-color:#4A2E3C!important}
+#tabBar button.mid b{color:#1C0E16}
+.brand #tabTitle,.brand .bName,#hero h1,.meWho b{font-family:var(--serif)!important;font-weight:500!important;letter-spacing:.01em}
+.brand #tabTitle{font-size:1.15em}
+a,#simpleNote a{color:var(--brass2)}
+#hero h1{font-size:22px!important}
+
+/* objectif visuel : record à battre */
+.recGoal{display:flex;gap:10px;align-items:center;border:1px solid #4A2E3C;border-radius:14px;padding:8px 12px;margin:0 0 10px;background:linear-gradient(90deg,#2A1822,#1D0F18)}
+.recGoal>span{font-size:22px}.recGoal>div{flex:1;min-width:0}
+.recGoal b{font-family:var(--serif);font-weight:500;color:var(--brass2)}.recGoal>div>b{display:block;font-size:15px}
+.recGoal small{display:block;color:var(--mute);font-size:12.5px}.recGoal small b{font-family:var(--sans);font-weight:700;color:var(--fg)}
+.recBar{height:6px;border-radius:4px;background:#3A2430;margin-top:5px;overflow:hidden}.recBar i{display:block;height:100%;background:var(--brass);transition:width .6s}
+.recGoal.beat{border-color:var(--brass);box-shadow:0 0 0 1px #C9A46A55,0 6px 20px #C9A46A26}
+/* paliers : mode et choix */
+.gPMode{display:flex;gap:6px;margin:8px 0}.gPMode button{flex:1}
+.gPMode button.on{background:var(--brass);color:#1B0F15;border-color:var(--brass)}
+.gPal{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.gPal button{min-width:52px;height:48px;padding:0 12px;font-variant-numeric:tabular-nums;font-size:16px;font-weight:700;border-radius:14px}
+.gPal button.far{display:none}
+.gPal button.on{background:#C9A46A24;color:var(--brass2);border-color:#C9A46A99;box-shadow:inset 0 0 0 1.5px #C9A46A99;font-weight:700}
+.gPal button.lock{opacity:.6;font-size:14px;border-style:dashed}.gPal.off{opacity:.5}
+.gUnlock{margin:4px 0 8px;color:var(--brass2);font-size:13px}
+
+.recGoal .recMal{color:#E07A8C;font-weight:700}.recGoal.mal{border-color:#B3243F;box-shadow:0 0 0 1px #B3243F55}
+.recGoal .recUn{color:var(--brass2);margin-top:3px}
+
+/* ---------- v2.47.5 lisibilité : une seule action pleine (Armer), sélections en teinte, textes plus grands ---------- */
+#appTabs button.sel,.postSeg button.sel,.gPMode button.on{background:#C9A46A24;color:var(--brass2);box-shadow:inset 0 0 0 1.5px #C9A46A99}
+#appTabs button{height:40px;font-size:14.5px}
+#appTabs .helpBtn,#meHelp{color:var(--brass2);font-family:var(--serif);font-size:20px;font-weight:600}
+.gPMode button{height:46px;font-size:15px}
+.recGoal small{font-size:13px;line-height:1.4}
+.gUnlock{font-size:14px}
+.muted{font-size:13.5px}
+@media (max-width:999px){
+  header h1{max-width:calc(100% - 150px)}
+}
+
+.tipFold{margin:8px 0 0}
+.tipFold>summary{cursor:pointer;list-style:none;color:var(--brass2);font-size:13.5px;font-weight:600;padding:4px 0}
+.tipFold>summary::-webkit-details-marker{display:none}
+.tipFold>summary::before{content:"ⓘ ";font-weight:400}
+.tipFold[open]>summary{margin-bottom:4px}
+.tipFold>p{font-size:13.5px!important;line-height:1.45;color:var(--mute);margin:0}
+#camBtn.camIdle{display:none}
+
+/* ---------- v2.47.8 PC : écran large 16/9 (pensé pour 1920×1080, fluide de 1000 px à 2560 px) ---------- */
+@media (min-width:1000px){
+  :root{--pageW:1800px}
+  /* Jeu : la scène prend toute la largeur entre les deux colonnes ; la carte du palier toujours en tête */
+  body[data-apptab="play"] main{grid-template-columns:minmax(0,1fr)}
+  body[data-apptab="play"] main>#recGoal{order:-2}
+  /* caméra éteinte : grande zone « Démarrer la caméra » à la taille de l'écran, plus de petit carré */
+  body[data-apptab="play"] main .camWrap.camEmpty{width:100%;min-height:clamp(240px,calc(100vh - var(--topH,62px) - 480px),720px)}
+  body[data-apptab="play"] main video{max-height:calc(100vh - var(--topH,62px) - 230px)}
+  /* télécommande : colonnes sans trous */
+  body.remotePg main{display:block;columns:3 380px;column-gap:16px}
+  body.remotePg main>*{break-inside:avoid;margin:0 0 16px}
+  body.remotePg main>#secLog{column-span:all}
+}
+@media (min-width:1600px){
+  body{font-size:16px}
+  body:has(#appTabs){--dockW:clamp(320px,20vw,400px)}
+  body.console{--cfgW:clamp(320px,19vw,380px)}
+}
